@@ -38,9 +38,12 @@ jobs:
           cp index.html manifest.webmanifest icon-*.png build/www/
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6
           npx cap init "Spanish Trainer" com.soeren1991.spanishtrainer --web-dir www
           npx cap add android
+          # Full screen: hide the status bar (plugin does it at runtime, theme is the fallback)
+          sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|&<item name="android:windowFullscreen">true</item>|' android/app/src/main/res/values/styles.xml
+          grep -c windowFullscreen android/app/src/main/res/values/styles.xml || true
           # App icon
           command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
           RES=android/app/src/main/res

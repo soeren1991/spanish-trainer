@@ -219,7 +219,8 @@
     .answer button{padding:20px 10px;font-size:17px}
     .ptip{width:160px}
   }
-  .brand .gear{margin-left:auto;font-size:18px}
+  .brand .gear{margin-left:auto;width:42px;height:42px;padding:0;place-items:center;color:var(--ink);align-self:center}
+  .brand .gear svg{display:block}
   .modal{position:fixed;inset:0;background:rgba(30,36,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex}
   .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -239,7 +240,7 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Spanish Trainer</h1><small id="totalLbl">Loading your words…</small></div>
-      <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none">⚙</button>
+      <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="nav"><button class="on" data-go="setup">Vocab</button><button class="" data-go="tenses">Tenses</button><button class="" data-go="notes">Grammar</button></div>
     <div class="err" id="err"></div>
@@ -609,6 +610,9 @@ $('cfgSave').onclick = () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key){ setCfgStatus('Paste both the sheet link (https://script.google.com/…) and the key.', 'bad'); return; }
   localStorage.setItem('apiCfg', JSON.stringify({ url, key })); syncAll(true);
 };
+function hideStatusBar(){ try { const sb = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar; if (sb) sb.hide().catch(() => {}); } catch(e) {} }
+hideStatusBar();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) hideStatusBar(); });
 if (MODE === 'app'){
   $('gearBtn').style.display = 'grid'; $('gearBtn').onclick = openSettings;
   window.addEventListener('online', () => syncAll());
