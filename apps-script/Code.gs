@@ -12,9 +12,11 @@ const HEADERS = {
   imp: 'Importance',
   correct: 'Times Correct',
   seen: 'Times Seen',
-  last: 'Last Practised'
+  last: 'Last Practised',
+  streak: 'Streak'
 };
 const KNOWN_LEVEL = 4;
+const KNOWN_STREAK = 5;   // correct answers in a row before a word moves to Known
 
 /* ---------- Menu + entry points ---------- */
 
@@ -91,7 +93,8 @@ function readRows_() {
       ex: String(r[cols.ex - 1] || '').trim(),
       imp: Number(r[cols.imp - 1]) || 1,
       correct: Number(r[cols.correct - 1]) || 0,
-      seen: Number(r[cols.seen - 1]) || 0
+      seen: Number(r[cols.seen - 1]) || 0,
+      streak: Number(r[cols.streak - 1]) || 0
     });
   });
   return { sh, cols, rows };
@@ -160,6 +163,12 @@ function recordResult(row, es, ok) {
       c.setValue((Number(c.getValue()) || 0) + 1);
     }
     sh.getRange(r, cols.last).setValue(new Date());
+    const st = sh.getRange(r, cols.streak), streak = ok ? (Number(st.getValue()) || 0) + 1 : 0;
+    st.setValue(streak);
+    if (streak >= KNOWN_STREAK) {
+      const imp = sh.getRange(r, cols.imp);
+      if (Number(imp.getValue()) !== KNOWN_LEVEL) { imp.setValue(KNOWN_LEVEL); return { known: true }; }
+    }
     return true;
   } finally {
     lock.releaseLock();
@@ -167,7 +176,7 @@ function recordResult(row, es, ok) {
 }
 
 // Reverses a recordResult call (Undo button)
-function undoResult(row, es, wasOk) {
+function undoResult(row, es, wasOk, prevStreak, prevImp) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -181,6 +190,8 @@ function undoResult(row, es, wasOk) {
       const c = sh.getRange(r, cols.correct);
       c.setValue(Math.max((Number(c.getValue()) || 0) - 1, 0));
     }
+    if (prevStreak !== undefined && prevStreak !== null) sh.getRange(r, cols.streak).setValue(prevStreak);
+    if (prevImp !== undefined && prevImp !== null) sh.getRange(r, cols.imp).setValue(prevImp);
     return true;
   } finally {
     lock.releaseLock();

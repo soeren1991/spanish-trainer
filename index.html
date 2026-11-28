@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F6F1E9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  .app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
   .screen{display:none;flex:1;flex-direction:column}
   .screen.on{display:flex;animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -429,7 +429,7 @@ function apiCall(fn, args){
     .catch(e => { if (t) clearTimeout(t); throw e; });
 }
 // Vocab logic that runs on the phone, from the cached copy of your sheet
-const KNOWN = 4;
+const KNOWN = 4, KNOWN_STREAK = 5;
 const LOCAL = {
   getSetup(){
     const lv = {};
@@ -450,8 +450,8 @@ function localApply(fn, args){
   if (MODE !== 'app') return;
   const r = (fn === 'recordResult' || fn === 'undoResult' || fn === 'markKnown') ? vocRow(args[0], args[1]) : null;
   if (!r) return;
-  if (fn === 'recordResult'){ r.seen = (r.seen || 0) + 1; if (args[2]) r.correct = (r.correct || 0) + 1; }
-  if (fn === 'undoResult'){ r.seen = Math.max(0, (r.seen || 0) - 1); if (args[2]) r.correct = Math.max(0, (r.correct || 0) - 1); }
+  if (fn === 'recordResult'){ r.seen = (r.seen || 0) + 1; if (args[2]) r.correct = (r.correct || 0) + 1; r.streak = args[2] ? (r.streak || 0) + 1 : 0; if (r.streak >= KNOWN_STREAK) r.imp = KNOWN; }
+  if (fn === 'undoResult'){ r.seen = Math.max(0, (r.seen || 0) - 1); if (args[2]) r.correct = Math.max(0, (r.correct || 0) - 1); if (args[3] != null) r.streak = args[3]; if (args[4] != null) r.imp = args[4]; }
   if (fn === 'markKnown') r.imp = KNOWN;
   saveVoc();
 }
@@ -610,7 +610,7 @@ $('cfgSave').onclick = () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key){ setCfgStatus('Paste both the sheet link (https://script.google.com/…) and the key.', 'bad'); return; }
   localStorage.setItem('apiCfg', JSON.stringify({ url, key })); syncAll(true);
 };
-function hideStatusBar(){ try { const sb = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar; if (sb) sb.hide().catch(() => {}); } catch(e) {} }
+function hideStatusBar(){ try { const sb = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar; if (sb){ sb.setOverlaysWebView({ overlay: true }).catch(() => {}); sb.hide().catch(() => {}); } } catch(e) {} }
 hideStatusBar();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) hideStatusBar(); });
 if (MODE === 'app'){
@@ -665,10 +665,14 @@ $('card').onclick = e => { if (e.target.id !== 'knownBtn') flip(); };
 function answer(ok){
   if (!S.revealed) return;
   const c = S.deck[S.i];
+  const prevStreak = c.streak || 0, prevImp = c.imp;
+  c.streak = ok ? prevStreak + 1 : 0;
+  const nowKnown = c.streak >= KNOWN_STREAK && c.imp !== KNOWN;
+  if (nowKnown) c.imp = KNOWN;
   const qid = enqueue('recordResult', c.row, c.es, ok);
-  S.results.push({ card:c, ok, qid });
+  S.results.push({ card:c, ok, qid, prevStreak, prevImp });
   S.i++;
-  UNDO = vocabUndo; showToast(ok ? '✓ Marked as got it' : '↻ Marked as not yet');
+  UNDO = vocabUndo; showToast(nowKnown ? '⭐ ' + KNOWN_STREAK + ' in a row: moved to Known' : ok ? '✓ Marked as got it' : '↻ Marked as not yet');
   $('undoTop').disabled = false;
   if (S.i >= S.deck.length) finish(); else renderCard();
 }
@@ -688,7 +692,9 @@ function vocabUndo(){
   if (!S.results.length) return;
   if ($('done').classList.contains('on')) unlogLast();
   const last = S.results.pop();
-  if (!dequeue(last.qid)) enqueue('undoResult', last.card.row, last.card.es, last.ok);
+  last.card.streak = last.prevStreak; last.card.imp = last.prevImp;
+  if (dequeue(last.qid)){ const r = MODE === 'app' && vocRow(last.card.row, last.card.es); if (r){ r.streak = last.prevStreak; r.imp = last.prevImp; saveVoc(); } }
+  else enqueue('undoResult', last.card.row, last.card.es, last.ok, last.prevStreak, last.prevImp);
   S.i--;
   hideToast();
   show('practice');
