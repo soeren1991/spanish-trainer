@@ -500,17 +500,23 @@ function flush(){
   qBusy = true;
   const op = Q[0];
   call(op.fn, ...op.args)
-    .then(() => { Q.shift(); qSave(); qBusy = false; flush(); })
+    .then(() => { Q.shift(); qSave(); qBusy = false; if (!Q.length && BADGE_FLASH.startsWith('Back online')) flashBadge('✓ All synced', 2500); flush(); })
     .catch(() => { qBusy = false; syncBadge(); }); // stay queued, retry later
 }
+// Sync status: silent normally. Shows only when offline, and briefly when the connection comes back.
+// Never shown during exercises (the undo bar lives there) or on the Vocab home (its subtitle shows it).
+let BADGE_FLASH = '', flashTimer;
+function inExercise(){ return ['practice','drill','done','drillDone'].some(id => $(id) && $(id).classList.contains('on')); }
+function pendingCount(){ return Q.filter(o => o.fn === 'recordResult' || o.fn === 'logRound').length; }
+function flashBadge(t, ms){ BADGE_FLASH = t; syncBadge(); clearTimeout(flashTimer); flashTimer = setTimeout(() => { BADGE_FLASH = ''; syncBadge(); }, ms || 2500); }
 function syncBadge(){
-  const n = Q.filter(o => o.fn !== 'markKnown').length || Q.length;
-  $('sync').textContent = navigator.onLine === false
-    ? 'Offline · ' + n + ' answer' + (n === 1 ? '' : 's') + ' saved on phone'
-    : 'Syncing ' + n + '…';
-  $('sync').classList.toggle('on', Q.length > 0);
+  const n = pendingCount();
+  const t = BADGE_FLASH || (navigator.onLine === false ? 'Offline · ' + (n ? n + ' answer' + (n === 1 ? '' : 's') + ' saved on this device' : 'everything saves on this device') : '');
+  $('sync').textContent = t;
+  $('sync').classList.toggle('on', !!t && !inExercise() && !$('setup').classList.contains('on'));
 }
-window.addEventListener('online', flush);
+window.addEventListener('online', () => { if (pendingCount()) flashBadge('Back online · syncing your answers…', 8000); if (MODE !== 'app') flush(); });
+window.addEventListener('offline', () => syncBadge());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
 setInterval(flush, 15000);
 
@@ -518,7 +524,7 @@ setInterval(flush, 15000);
 const $ = id => document.getElementById(id);
 const S = { count:10, levels:[], dir:'en-es', setup:null, deck:[], i:0, results:[], flipped:false };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof syncBadge === 'function') syncBadge(); }
 function fail(e){ const el=$('err'); el.textContent = (e && e.message) || String(e); el.style.display='block'; }
 
 /* ---------- Setup ---------- */
@@ -570,7 +576,7 @@ function loadSetup(){
 }
 function syncLabel(){
   const t = +localStorage.getItem('lastSync') || 0;
-  if (navigator.onLine === false) return 'offline' + (t ? ', saved ' + new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : '');
+  if (navigator.onLine === false){ const n = pendingCount(); return 'offline' + (n ? ' · ' + n + ' to sync' : '') + (t ? ' · saved ' + new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : ''); }
   if (!t) return 'not synced yet';
   const m = Math.round((Date.now() - t) / 60000);
   return 'synced ' + (m < 1 ? 'just now' : m < 60 ? m + ' min ago' : new Date(t).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }));
@@ -592,7 +598,9 @@ async function syncAll(manual){
   if (navigator.onLine === false){ loadSetup(); if (manual) setCfgStatus('You’re offline. Everything is saved on this phone and will sync later.'); return; }
   SYNCING = true; if (manual) setCfgStatus('Syncing…');
   try {
+    const hadPending = pendingCount();
     if (!(await drainQueue())) throw new Error('Couldn’t reach your sheet');
+    if (hadPending && !manual) flashBadge('✓ Back online · ' + hadPending + ' answer' + (hadPending === 1 ? '' : 's') + ' synced', 3000);
     const rows = await apiCall('getAll', []);
     if (Array.isArray(rows)){ VOC = rows; saveVoc(); }
     localStorage.setItem('lastSync', Date.now());
@@ -741,7 +749,7 @@ function finish(){
   $('retryBtn').style.display = missed.length ? 'block' : 'none';
   $('retryBtn').onclick = () => { S.retry = true; startDeck(shuffle(missed.slice())); };
 }
-$('againBtn').onclick = () => { hideToast(); show('setup'); call('getSetup').then(s => { S.setup = s; renderLevels(); }); };
+$('againBtn').onclick = () => { hideToast(); show('setup'); loadSetup(); };
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 /* ---------- Tenses: content ---------- */
 const P = ['yo','tú','él/ella','nosotros','vosotros','ellos'];
