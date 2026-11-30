@@ -188,7 +188,7 @@
   .nt table.cj td:first-child{width:36%;color:var(--ink);font-weight:500;font-size:13px}
   .progbox [data-prog]{position:relative}
   .pchart{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
-  .pchart .ax{font:500 9.5px Inter;fill:#9A9386}.pchart .lbl{font:600 10.5px Inter;fill:var(--ink)}
+  .pchart .ax{font:500 10.5px Inter;fill:#9A9386}.pchart .lbl{font:600 11.5px Inter;fill:var(--ink)}
   .pstats{display:flex;gap:16px;flex-wrap:wrap}.pstats div{display:flex;flex-direction:column}
   .pstats b{font:600 17px Inter;color:var(--ink)}.pstats span{font-size:11.5px;color:var(--muted)}
   .pstats b.up{color:var(--good)}.pstats b.down{color:var(--bad)}
@@ -547,7 +547,7 @@ setInterval(flush, 15000);
 const $ = id => document.getElementById(id);
 const S = { count:10, levels:[], dir:'en-es', setup:null, deck:[], i:0, results:[], flipped:false };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof syncBadge === 'function') syncBadge(); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); }
 function fail(e){ const el=$('err'); el.textContent = (e && e.message) || String(e); el.style.display='block'; }
 
 /* ---------- Setup ---------- */
@@ -1951,31 +1951,33 @@ function syncProgress(){
   }).catch(() => {});
 }
 function fmtDate(t){ return new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }); }
-function chartInner(key, color){
+function chartInner(key, color, px, px2){
   const rows = PLOG.filter(r => r.k === key && r.n > 0), N = rows.length;
   if (!N) return '<div class="note" style="margin:0">Your chart appears after your first round.</div>';
   const pct = r => Math.round(r.c / r.n * 100), last = rows.slice(-30), all = rows.map(pct);
   const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
   const recent = avg(all.slice(-5)), earlier = N > 5 ? avg(all.slice(0, Math.min(5, N - 5))) : null;
   const trend = earlier === null ? '' : recent > earlier ? '<b class="up">▲ ' + (recent - earlier) + ' pts</b>' : recent < earlier ? '<b class="down">▼ ' + (earlier - recent) + ' pts</b>' : '<b>=</b>';
-  const W = 300, H = 112, L = 30, R = 10, T = 10, B = 20, iw = W - L - R, ih = H - T - B;
+  const W = Math.max(240, Math.round(px || 300)), H = W > 520 ? Math.max(180, Math.min(300, Math.round((px2 || 0)))) : 124, L = 34, R = 12, T = 16, B = 22, iw = W - L - R, ih = H - T - B;
   const x = i => L + (last.length === 1 ? iw / 2 : i * iw / (last.length - 1)), y = v => T + ih - v / 100 * ih;
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pchart" role="img" aria-label="Score per round">';
   [0, 50, 100].forEach(g => s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#E6DED1" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y(g) + 3.5) + '" text-anchor="end" class="ax">' + g + '%</text>');
-  if (last.length > 1) s += '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + last.map((r, i) => x(i) + ',' + y(pct(r))).join(' ') + '"/>';
+  if (last.length > 1) s += '<polyline fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="' + last.map((r, i) => x(i) + ',' + y(pct(r))).join(' ') + '"/>';
   last.forEach((r, i) => {
     const tip = fmtDate(r.t) + ' · ' + r.c + '/' + r.n + ' (' + pct(r) + '%)';
-    s += '<circle cx="' + x(i) + '" cy="' + y(pct(r)) + '" r="4" fill="' + color + '" stroke="#FFFDF9" stroke-width="2"/>' +
+    s += '<circle cx="' + x(i) + '" cy="' + y(pct(r)) + '" r="' + (last.length > 20 ? 2.6 : 3.2) + '" fill="' + color + '" stroke="#FFFDF9" stroke-width="1.5"/>' +
          '<circle cx="' + x(i) + '" cy="' + y(pct(r)) + '" r="12" fill="transparent" data-tip="' + tip + '"/>';
   });
   const lx = x(last.length - 1), lv = pct(last[last.length - 1]);
-  s += '<text x="' + Math.min(lx, W - R - 2) + '" y="' + Math.max(y(lv) - 9, 9) + '" text-anchor="end" class="lbl">' + lv + '%</text>';
+  const ly = y(lv) - 9 < T + 2 ? y(lv) + 16 : y(lv) - 9;
+  s += '<text x="' + (lx - 6) + '" y="' + ly + '" text-anchor="end" class="lbl" paint-order="stroke" stroke="#FFFDF9" stroke-width="4" stroke-linejoin="round">' + lv + '%</text>';
   s += '<text x="' + L + '" y="' + (H - 4) + '" class="ax">' + fmtDate(last[0].t) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" class="ax">' + fmtDate(last[last.length - 1].t) + '</text></svg>';
   return '<div class="pstats"><div><b>' + N + '</b><span>rounds</span></div><div><b>' + recent + '%</b><span>last 5 avg</span></div><div><b>' + Math.max(...all) + '%</b><span>best</span></div>' +
          (trend ? '<div>' + trend + '<span>vs first 5</span></div>' : '') + '</div>' + s + '<div class="ptip"></div>';
 }
-function progBox(key, color){ return '<div class="box progbox"><h3>Your progress</h3><div data-prog="' + key + '" data-color="' + color + '">' + chartInner(key, color) + '</div></div>'; }
-function refreshCharts(){ document.querySelectorAll('[data-prog]').forEach(el => el.innerHTML = chartInner(el.dataset.prog, el.dataset.color)); }
+function progBox(key, color){ requestAnimationFrame(refreshCharts); return '<div class="box progbox"><h3>Your progress</h3><div data-prog="' + key + '" data-color="' + color + '">' + chartInner(key, color) + '</div></div>'; }
+function refreshCharts(){ document.querySelectorAll('[data-prog]').forEach(el => { if (el.offsetParent !== null || !el.innerHTML) { const box = el.closest('.progbox'), fill = box && box.parentElement && box.parentElement.id === 'vocabProg' && innerWidth >= 1024; el.innerHTML = chartInner(el.dataset.prog, el.dataset.color, el.clientWidth, fill ? box.clientHeight - 128 : 0); } }); }
+let chartRT; window.addEventListener('resize', () => { clearTimeout(chartRT); chartRT = setTimeout(refreshCharts, 150); });
 document.addEventListener('pointerover', e => showTip(e));
 document.addEventListener('click', e => showTip(e));
 function showTip(e){
