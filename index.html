@@ -208,6 +208,29 @@
   .nt.multi table.cj td:first-child{width:auto;padding-right:10px}
   .sec{font:600 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:18px 2px 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
   .chips.small .chip{padding:6px 11px;font-size:13px}
+  /* Laptops / landscape: wide layout, cards stay card-sized */
+  @media (min-width:1024px){
+    .app{max-width:min(96vw,1320px) !important;padding-left:36px !important;padding-right:36px !important}
+    #setup.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-content:start}
+    #setup > .brand, #setup > .nav, #setup > .err, #setup > #startBtn{grid-column:1 / -1}
+    #setup > .group{grid-column:1}
+    #setup > #vocabProg{grid-column:2;grid-row:3 / span 3}
+    #setup > #vocabProg .progbox{height:calc(100% - 12px);margin:0}
+    #setup > .spacer{display:none}
+    #setup > #startBtn{max-width:560px;justify-self:center;margin-top:8px}
+    #setup > .nav, #tenses > .nav, #notes > .nav{max-width:560px}
+    #tenseList, #noteList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-content:start}
+    #tenseList > .tgroup, #noteList > .tgroup, #tenseList > .mixed, #tenseList > .cheat, #tenseList > div{grid-column:1 / -1}
+    #tenseList .trow, #noteList .trow{margin-bottom:0}
+    #tBody{columns:2;column-gap:20px}
+    #tBody > *{break-inside:avoid;display:block}
+    #tBody > .sec{column-span:all}
+    #practice.on, #drill.on, #done.on, #drillDone.on{width:100%;max-width:640px;margin:0 auto}
+    #practice .stage{flex:none;height:min(52vh,430px);min-height:340px}
+    #drill .dcard{flex:none;min-height:min(46vh,380px)}
+    #practice .answer, #drill .answer{margin-top:18px}
+    .modal .sheet{border-radius:22px;margin-bottom:6vh}
+  }
   /* Tablets & larger screens: use the width */
   @media (min-width:640px){
     .app{max-width:min(94vw,900px);padding-left:28px;padding-right:28px}
