@@ -1,5 +1,5 @@
 // Spanish Trainer service worker: keeps the app on the phone so it opens fully offline.
-const CACHE = 'spanish-trainer-v1';
+const CACHE = 'spanish-trainer-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin){
     // App files: newest version when online (so updates arrive), cached copy when offline.
     e.respondWith(
-      timeout(4000, fetch(req)).then(res => {
+      // no-cache: always check GitHub for a newer version (ignores the 10-minute browser cache)
+      timeout(4000, fetch(req.url, { cache:'no-cache', credentials:'same-origin' })).then(res => {
         if (res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
