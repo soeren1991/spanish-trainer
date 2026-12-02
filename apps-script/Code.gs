@@ -300,11 +300,16 @@ function showAppSetup() {
   ui.showModalDialog(html, 'Offline app setup');
 }
 
+// Link for the app's "Edit in Google Sheets" button
+function getSheetUrl() {
+  return getSheet_().getParent().getUrl() + '#gid=' + getSheet_().getSheetId();
+}
+
 function getAll() {
   return readRows_().rows;
 }
 
-const API_FNS = { getAll: getAll, addWord: addWord, setLevel: setLevel, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
+const API_FNS = { getAll: getAll, addWord: addWord, setLevel: setLevel, getSheetUrl: getSheetUrl, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
                   logRound: logRound, deleteRound: deleteRound, getProgress: getProgress };
 
 function doPost(e) {
