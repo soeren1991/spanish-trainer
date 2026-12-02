@@ -278,6 +278,16 @@
     #homeBody > .spot{grid-row:span 2;margin:0;align-self:start}
     #homeBody > .tiles{grid-template-columns:1fr 1fr}
   }
+  .remBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
+  .remRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .remRow + .remRow{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .remRow b{display:block;font-size:14.5px}.remRow small{color:var(--muted);font-size:12.5px}
+  .remRow input[type=time]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:600 15px Inter;color:var(--ink);background:#fff;width:auto;margin:0}
+  .sw{position:relative;width:48px;height:28px;flex:none;margin:0 !important}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .sw span{position:absolute;inset:0;background:#D8D0C2;border-radius:99px;transition:.2s;cursor:pointer}
+  .sw span:before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw input:checked + span{background:var(--good)}.sw input:checked + span:before{transform:translateX(20px)}
   .err{background:var(--bad-soft);color:var(--bad);padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:12px;display:none}
 </style>
 </head>
@@ -457,11 +467,16 @@
 <div class="sync" id="sync"></div>
 <div class="modal" id="setModal">
   <div class="sheet">
-    <h2>Connect your Google Sheet</h2>
-    <p class="note">In your sheet: 🇪🇸 Spanish Trainer › Offline app setup. Copy the two values here. You only do this once.</p>
+    <h2>Settings</h2>
+    <p class="note">Google Sheet: in Apps Script, run <b>appSetupInfo</b> (or use the sheet menu 🇪🇸 Spanish Trainer › Offline app setup) and paste the two values. You only do this once per device.</p>
     <label>Sheet link<input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>Key<input id="cfgKey" placeholder="paste the key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="cfgStatus" id="cfgStatus"></div>
+    <div class="remBox">
+      <div class="remRow"><div><b>Daily reminder</b><small id="remNote">Only on days you haven’t practised yet</small></div>
+        <label class="sw"><input type="checkbox" id="remOn"><span></span></label></div>
+      <div class="remRow" id="remTimeRow"><span>Remind me at</span><input type="time" id="remTime" value="16:00"></div>
+    </div>
     <button class="btn primary" id="cfgSave">Save & sync</button>
     <button class="btn ghost" id="cfgSync">Sync now</button>
     <button class="btn ghost" id="cfgClose">Close</button>
@@ -1979,6 +1994,7 @@ function logProgress(key, label, c, n){
   r.q = enqueue('logRound', r.id, key, label, c, n, r.t);
   LASTLOG = r;
   refreshCharts();
+  if (typeof scheduleReminders === 'function') scheduleReminders();
 }
 function syncProgress(){
   call('getProgress').then(rows => {
@@ -2840,6 +2856,42 @@ function renderHome(){
 }
 if (MODE === 'app'){ $('homeGear').innerHTML = $('gearBtn').innerHTML; $('homeGear').style.display = 'grid'; $('homeGear').onclick = openSettings; }
 renderHome();
+
+/* ---------- Daily reminder (Android app: local notifications, no server) ---------- */
+const LN = () => { try { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications; } catch(e) { return null; } };
+function remCfg(){ try { return Object.assign({ on:true, time:'16:00' }, JSON.parse(localStorage.getItem('reminder') || '{}')); } catch(e) { return { on:true, time:'16:00' }; } }
+function practisedToday(){ const d = dayNum(); return PLOG.some(r => dayNum(new Date(r.t)) === d); }
+let remBusy = false;
+async function scheduleReminders(ask){
+  const ln = LN(); if (!ln || remBusy) return;
+  remBusy = true;
+  try {
+    const pend = await ln.getPending();
+    if (pend && pend.notifications && pend.notifications.length) await ln.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    const c = remCfg(); if (!c.on) return;
+    let perm = await ln.checkPermissions();
+    if (perm.display !== 'granted'){ if (!ask) return; perm = await ln.requestPermissions(); if (perm.display !== 'granted') return; }
+    const [hh, mm] = c.time.split(':').map(Number), now = new Date(), list = [];
+    for (let i = 0; i < 30; i++){
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, hh, mm, 0);
+      if (at <= now || (i === 0 && practisedToday())) continue;
+      const sp = spotFor(dayNum(at));
+      list.push({ id: dayNum(at), title: '¡Hora de practicar! 🇪🇸', body: 'Today’s spotlight: ' + sp.name + '. Ten minutes keeps your streak going.', schedule: { at, allowWhileIdle: true } });
+    }
+    if (list.length) await ln.schedule({ notifications: list });
+  } catch(e) {} finally { remBusy = false; }
+}
+function initReminderUI(){
+  const c = remCfg(), has = !!LN();
+  $('remOn').checked = c.on; $('remTime').value = c.time;
+  $('remTimeRow').style.display = c.on ? 'flex' : 'none';
+  if (!has) $('remNote').textContent = 'Works in the Android app';
+  const save = () => { localStorage.setItem('reminder', JSON.stringify({ on: $('remOn').checked, time: $('remTime').value || '16:00' })); $('remTimeRow').style.display = $('remOn').checked ? 'flex' : 'none'; scheduleReminders(true); };
+  $('remOn').onchange = save; $('remTime').onchange = save;
+}
+initReminderUI();
+setTimeout(() => scheduleReminders(true), 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });
 
 let BACK = 'tenses';
 renderTenseList();
