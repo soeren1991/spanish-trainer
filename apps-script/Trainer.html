@@ -2893,6 +2893,40 @@ initReminderUI();
 setTimeout(() => scheduleReminders(true), 1500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });
 
+/* ---------- Android back gesture: step back through the app instead of closing it ----------
+   One spare history entry is kept while you're away from Home. Swiping back uses it up, we go back one
+   level and re-arm it. On Home it isn't re-armed, so the next swipe leaves the app as usual. */
+const BACKNAV = MODE === 'app';
+function armBack(){ if (!BACKNAV) return; try { if (!history.state || history.state.st !== 'app') history.pushState({ st:'app' }, ''); } catch(e) {} }
+function onScreen(id){ return $(id) && $(id).classList.contains('on'); }
+function goBack(){
+  if ($('setModal').classList.contains('on')){ $('setModal').classList.remove('on'); return true; }
+  if (onScreen('practice')){ $('quitBtn').click(); return true; }
+  if (onScreen('drill')){ $('dQuit').click(); return true; }
+  if (onScreen('done')){ $('againBtn').click(); return true; }
+  if (onScreen('drillDone')){ drillExit(); return true; }
+  if (onScreen('tense')){ $('tenseBack').click(); return true; }
+  if (onScreen('setup') || onScreen('tenses') || onScreen('notes')){ renderHome(); show('home'); return true; }
+  return false;                                   // on Home: let the gesture leave the app
+}
+if (BACKNAV){
+  try { history.replaceState({ st:'base' }, ''); } catch(e) {}
+  window.addEventListener('popstate', () => {
+    const handled = goBack();
+    if (handled && !(onScreen('home') && !$('setModal').classList.contains('on'))) armBack();
+  });
+  const _show = show;
+  show = function(id){
+    _show(id);
+    if (id !== 'home') armBack();
+    else if (history.state && history.state.st === 'app' && !$('setModal').classList.contains('on')) { try { history.back(); } catch(e) {} }  // Home: next swipe leaves the app
+  };
+  const _open = openSettings;
+  openSettings = function(){ _open(); armBack(); };
+  ['gearBtn','homeGear'].forEach(id => { if ($(id)) $(id).onclick = () => openSettings(); });
+  $('cfgClose').onclick = () => { $('setModal').classList.remove('on'); if (onScreen('home') && history.state && history.state.st === 'app') { try { history.back(); } catch(e) {} } };
+}
+
 let BACK = 'tenses';
 renderTenseList();
 renderNoteList();

@@ -40,13 +40,16 @@ jobs:
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @capacitor/local-notifications@6
           npx cap init "Spanish Trainer" com.soeren1991.spanishtrainer --web-dir www
-          node -e "const f='capacitor.config.json';const c=require('./'+f);c.backgroundColor='#F6F1E9';c.android=Object.assign({},c.android,{backgroundColor:'#F6F1E9'});c.plugins={StatusBar:{overlaysWebView:true,backgroundColor:'#00000000'}};require('fs').writeFileSync(f,JSON.stringify(c,null,2))" 2>/dev/null || true
+          node -e "const f='capacitor.config.json';const c=require('./'+f);c.backgroundColor='#F6F1E9';c.android=Object.assign({},c.android,{backgroundColor:'#F6F1E9'});c.plugins={StatusBar:{overlaysWebView:true,backgroundColor:'#00000000'},LocalNotifications:{smallIcon:'ic_stat_icon',iconColor:'#C4532F'}};require('fs').writeFileSync(f,JSON.stringify(c,null,2))" 2>/dev/null || true
           ls capacitor.config.* && cat capacitor.config.json 2>/dev/null || true
           npx cap add android
           # Full screen: hide the status bar (plugin does it at runtime, theme is the fallback)
           sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|&<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item><item name="android:windowBackground">@color/appBg</item><item name="android:statusBarColor">@android:color/transparent</item>|' android/app/src/main/res/values/styles.xml
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="appBg">#F6F1E9</color></resources>\n' > android/app/src/main/res/values/app_colors.xml
           grep -c windowFullscreen android/app/src/main/res/values/styles.xml || true
+          # Notifications: permissions (Android 13+) and a white status-bar icon
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          grep -c POST_NOTIFICATIONS android/app/src/main/AndroidManifest.xml
           # App icon
           command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
           RES=android/app/src/main/res
@@ -55,6 +58,10 @@ jobs:
             dir=${d%%:*}; px=${d##*:}
             convert ../icon-512.png -resize ${px}x${px} $RES/mipmap-$dir/ic_launcher.png
             cp $RES/mipmap-$dir/ic_launcher.png $RES/mipmap-$dir/ic_launcher_round.png
+          done
+          for d in mdpi:24 hdpi:36 xhdpi:48 xxhdpi:72 xxxhdpi:96; do
+            dir=${d%%:*}; px=${d##*:}; mkdir -p $RES/drawable-$dir
+            convert -size ${px}x${px} xc:none -fill white -font DejaVu-Sans-Bold -pointsize $((px*85/100)) -gravity center -annotate +0+0 'ñ' $RES/drawable-$dir/ic_stat_icon.png
           done
 
       - name: Build APK
