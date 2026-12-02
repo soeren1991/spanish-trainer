@@ -87,8 +87,10 @@
   .lvBar i{display:block;border-radius:4px;min-width:4px}
   .lvKey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
   .lvKey i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .sheetLink{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 4px;color:var(--muted);font:500 14px Inter;text-decoration:none;padding:8px}
-  .sheetLink[hidden]{display:none}.sheetLink span{opacity:.7}
+  .pbHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pbHead h3{margin:0}
+  .pbSeg{display:flex;gap:2px;background:#EFE8DC;border-radius:10px;padding:3px}
+  .pbSeg button{border:0;background:none;border-radius:8px;padding:5px 10px;font:500 12.5px Inter;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .pbSeg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .known{position:absolute;bottom:14px;border:0;background:none;color:var(--muted);font:500 12.5px Inter;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 
   .answer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .25s}
@@ -255,7 +257,8 @@
   }
   .brand .gear{margin-left:auto;width:42px;height:42px;padding:0;place-items:center;color:var(--ink);align-self:center}
   .brand .gear svg{display:block}
-  .brand .gear + .gear{margin-left:8px}
+  .hBtns{margin-left:auto;display:flex;gap:8px;align-items:center}.hBtns .gear{margin-left:0}
+  a.gear{display:grid;text-decoration:none}a.gear[hidden]{display:none}
   .modal{position:fixed;inset:0;background:rgba(30,36,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex}
   .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -287,7 +290,7 @@
   .streak b{display:block;font:600 22px Inter;white-space:nowrap}.streak small{color:var(--muted);font-size:13px}
   .streak > div:nth-child(2){min-width:0}
   .streak .fz{margin-left:auto;text-align:right;flex-shrink:0;max-width:110px}.streak .fz b{font-size:18px;color:#2F5D8A}
-  .days div.frz i{background:#CFE0F2;position:relative}.days div.frz i:after{content:'❄';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#2F5D8A}
+  .days div.frz i{background:#CFE0F2;position:relative}.days div.frz i:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F5D8A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center/14px no-repeat}
   .week{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
   .week b{display:block;font:600 22px Inter}.week span{font-size:12px;color:var(--muted)}
   .days{display:flex;gap:6px;justify-content:space-between;margin-top:14px}
@@ -330,8 +333,11 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Vocab</h1><small id="totalLbl">Loading your words…</small></div>
+      <div class="hBtns">
+      <a class="x gear" id="sheetLink" target="_blank" rel="noopener" aria-label="Open the Google Sheet" title="Edit in Google Sheets" hidden><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E4E"/><rect x="7" y="9" width="10" height="9" rx="1" fill="#fff"/><path d="M7 12h10M7 15h10M11 9v9" stroke="#1E8E4E" stroke-width="1.2"/></svg></a>
       <button class="x gear add" id="addBtn" aria-label="Add a word"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
     </div>
     <div class="nav"></div>
     <div class="err" id="err"></div>
@@ -362,10 +368,8 @@
     </div>
 
     <div id="vocabProg"></div>
-    <div id="levelProg"></div>
     <div class="spacer"></div>
     <button class="btn primary" id="startBtn" disabled>Start practising</button>
-    <a class="sheetLink" id="sheetLink" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Edit words in Google Sheets<span>↗</span></a>
   </section>
 
   <!-- TENSES -->
@@ -692,23 +696,9 @@ function loadSetup(){
   return call('getSetup').then(s => {
     S.setup = s;
     $('totalLbl').textContent = s.total + (s.total === 1 ? ' word' : ' words') + (MODE === 'app' ? ' · ' + syncLabel() : ' in your list');
-    renderLevels(); renderLevelStats(s);
+    renderLevels();
     if ($('home').classList.contains('on')) renderHome();
   }).catch(fail);
-}
-const LV_COL = { fresh:'#E3DACB', learning:'#E59A7C', close:'#2E7D5B' };
-function renderLevelStats(s){
-  const lv = (s.levels || []).filter(l => l.count);
-  if (!lv.length){ $('levelProg').innerHTML = ''; return; }
-  const row = l => {
-    if (l.known) return '<div class="lv"><div class="lvHead"><b>⭐ Known</b><span>' + l.count + ' word' + (l.count === 1 ? '' : 's') + ' · out of rotation</span></div></div>';
-    const acc = l.seen ? Math.round(l.correct / l.seen * 100) + '% right' : 'not practised yet';
-    const seg = (k, t) => l[k] ? '<i style="flex:' + l[k] + ';background:' + LV_COL[k] + '" title="' + l[k] + ' ' + t + '"></i>' : '';
-    return '<div class="lv"><div class="lvHead"><b>' + (LVL_NAME[l.level] || 'Level ' + l.level) + '</b><span>' + l.count + (l.count === 1 ? ' word · ' : ' words · ') + acc + '</span></div>' +
-      '<div class="lvBar">' + seg('fresh', 'new') + seg('learning', 'learning') + seg('close', 'nearly known') + '</div>' +
-      '<div class="lvKey">' + (l.fresh ? '<span><i style="background:' + LV_COL.fresh + '"></i>' + l.fresh + ' new</span>' : '') + (l.learning ? '<span><i style="background:' + LV_COL.learning + '"></i>' + l.learning + ' learning</span>' : '') + (l.close ? '<span><i style="background:' + LV_COL.close + '"></i>' + l.close + ' nearly known</span>' : '') + '</div></div>';
-  };
-  $('levelProg').innerHTML = '<div class="box lvStats"><h3>By level</h3>' + lv.map(row).join('') + '<small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">Nearly known = 3+ right in a row. 5 in a row moves a word to Known.</small></div>';
 }
 function syncLabel(){
   const t = +localStorage.getItem('lastSync') || 0;
@@ -888,7 +878,10 @@ function finish(){
   const n = S.results.length, good = S.results.filter(r => r.ok).length;
   const pct = n ? Math.round(good / n * 100) : 0;
   const missed = S.results.filter(r => !r.ok).map(r => r.card);
-  if (!S.retry) logProgress('vocab', 'Vocab', good, n);
+  if (!S.retry){
+    logProgress('vocab', 'Vocab', good, n);
+    [1, 2, 3].forEach(l => { const rs = S.results.filter(r => r.prevImp === l); if (rs.length) logProgress('vocab-L' + l, 'Vocab · Level ' + l, rs.filter(r => r.ok).length, rs.length, true, 2); });
+  }
   S.retry = false;
   $('barFill').style.width = '100%';
   show('done');
@@ -2059,19 +2052,19 @@ NOTE_GEN['preguntas'] = genQ; NOTE_GEN['preposiciones'] = genPrep; NOTE_GEN['por
 let PLOG = [], LASTLOG = null;
 function unlogLast(){
   if (!LASTLOG) return;
-  const r = LASTLOG; LASTLOG = null;
-  PLOG = PLOG.filter(x => x.id !== r.id); savePlog();
-  if (!dequeue(r.q)) enqueue('deleteRound', r.id);
+  const rs = LASTLOG; LASTLOG = null;
+  rs.forEach(r => { PLOG = PLOG.filter(x => x.id !== r.id); if (!dequeue(r.q)) enqueue('deleteRound', r.id); });
+  savePlog();
   refreshCharts();
 }
 try { PLOG = JSON.parse(localStorage.getItem('progLog') || '[]'); } catch(e) {}
 function savePlog(){ try { localStorage.setItem('progLog', JSON.stringify(PLOG.slice(-3000))); } catch(e) {} }
-function logProgress(key, label, c, n){
-  if (n < 3) return;
+function logProgress(key, label, c, n, append, min){
+  if (n < (min || 3)) return;
   const r = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), k: key, c, n, t: Date.now() };
   PLOG.push(r); savePlog();
   r.q = enqueue('logRound', r.id, key, label, c, n, r.t);
-  LASTLOG = r;
+  if (append && LASTLOG) LASTLOG.push(r); else LASTLOG = [r];
   refreshCharts();
   if (typeof scheduleReminders === 'function') scheduleReminders();
 }
@@ -2081,12 +2074,13 @@ function syncProgress(){
     const have = new Set(rows.map(r => r.id));
     PLOG = rows.concat(PLOG.filter(r => !have.has(r.id))).sort((a, b) => a.t - b.t);
     savePlog(); refreshCharts();
+    if ($('home').classList.contains('on')) renderHome();
   }).catch(() => {});
 }
 function fmtDate(t){ return new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }); }
 function chartInner(key, color, px, px2){
   const rows = PLOG.filter(r => r.k === key && r.n > 0), N = rows.length;
-  if (!N) return '<div class="note" style="margin:0">Your chart appears after your first round.</div>';
+  if (!N) return '<div class="note" style="margin:0">' + (/^vocab-L/.test(key) ? 'No Level ' + key.slice(-1) + ' rounds yet. Level charts start counting from today.' : 'Your chart appears after your first round.') + '</div>';
   const pct = r => Math.round(r.c / r.n * 100), last = rows.slice(-30), all = rows.map(pct);
   const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
   const recent = avg(all.slice(-5)), earlier = N > 5 ? avg(all.slice(0, Math.min(5, N - 5))) : null;
@@ -2109,7 +2103,7 @@ function chartInner(key, color, px, px2){
          (trend ? '<div>' + trend + '<span>vs first 5</span></div>' : '') + '</div>' + s + '<div class="ptip"></div>';
 }
 function progBox(key, color){ requestAnimationFrame(refreshCharts); return '<div class="box progbox"><h3>Your progress</h3><div data-prog="' + key + '" data-color="' + color + '">' + chartInner(key, color) + '</div></div>'; }
-function refreshCharts(){ document.querySelectorAll('[data-prog]').forEach(el => { if (el.offsetParent !== null || !el.innerHTML) { const box = el.closest('.progbox'), fill = box && box.parentElement && box.parentElement.id === 'vocabProg' && innerWidth >= 1024; el.innerHTML = chartInner(el.dataset.prog, el.dataset.color, el.clientWidth, fill ? box.clientHeight - 128 : 0); } }); }
+function refreshCharts(){ document.querySelectorAll('[data-prog]').forEach(el => { if (el.offsetParent !== null || !el.innerHTML) { const box = el.closest('.progbox'), fill = false; el.innerHTML = chartInner(el.dataset.prog, el.dataset.color, el.clientWidth, fill ? box.clientHeight - 128 : 0); } }); }
 let chartRT; window.addEventListener('resize', () => { clearTimeout(chartRT); chartRT = setTimeout(refreshCharts, 150); });
 document.addEventListener('pointerover', e => showTip(e));
 document.addEventListener('click', e => showTip(e));
@@ -2882,10 +2876,17 @@ function spotFor(day){
 }
 function spotDone(){ try { return JSON.parse(localStorage.getItem('spotDone') || '{}'); } catch(e) { return {}; } }
 function markSpotDone(score){ const d = spotDone(); d[dayNum()] = score; try { localStorage.setItem('spotDone', JSON.stringify(d)); } catch(e) {} }
+function spotKey(sp){ return sp.kind === 'tense' ? sp.id : 'note:' + sp.id; }
+// Done on any device: local mark, or a synced round of that day's topic
+function spotDoneOn(d){
+  const loc = spotDone()[d]; if (loc) return loc;
+  const k = spotKey(spotFor(d)), r = PLOG.filter(x => x.k === k && dayNum(new Date(x.t)) === d).pop();
+  return r ? r.c + '/' + r.n : null;
+}
 function spotStreak(){
-  const d = spotDone(); let s = 0, day = dayNum();
-  if (!d[day]) day--;
-  while (d[day]){ s++; day--; }
+  let s = 0, day = dayNum();
+  if (!spotDoneOn(day)) day--;
+  while (spotDoneOn(day)){ s++; day--; }
   return s;
 }
 function openTopic(sp){ if (sp.kind === 'tense') openTense(sp.id); else openNote(sp.id); }
@@ -2895,7 +2896,7 @@ function testTopic(sp){
   D.spot = true;
 }
 function weekStats(){
-  const today = dayNum(), from = today - 6, rows = PLOG.filter(r => dayNum(new Date(r.t)) >= from);
+  const today = dayNum(), from = today - 6, rows = PLOG.filter(r => dayNum(new Date(r.t)) >= from && !/^vocab-L/.test(r.k));
   const days = new Set(rows.map(r => dayNum(new Date(r.t))));
   const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.c / r.n, 0) / rows.length * 100) : 0;
   return { rounds: rows.length, pct, days, from, today };
@@ -2917,7 +2918,7 @@ function streakInfo(){
 }
 let SPOT_OPEN = null; // the day you reopened a finished spotlight
 function renderHome(){
-  const sp = spotFor(dayNum()), done = spotDone()[dayNum()], streak = spotStreak();
+  const sp = spotFor(dayNum()), done = spotDoneOn(dayNum()), streak = spotStreak();
   const hr = new Date().getHours(), hi = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
   $('homeSub').textContent = hi + (MODE === 'app' ? ' · ' + syncLabel() : '');
   const date = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
@@ -3056,7 +3057,14 @@ let BACK = 'tenses';
 renderTenseList();
 renderNoteList();
 syncProgress();
-$('vocabProg').innerHTML = progBox('vocab', '#C4532F');
+let VP_LV = 'vocab-L1';
+function renderVocabProg(){
+  const opts = [['vocab-L1','Level 1'],['vocab-L2','Level 2'],['vocab-L3','Level 3'],['vocab','All']];
+  $('vocabProg').innerHTML = '<div class="box progbox"><div class="pbHead"><h3>Your progress</h3><div class="seg pbSeg" id="vpSeg">' + opts.map(o => '<button data-k="' + o[0] + '"' + (o[0] === VP_LV ? ' class="on"' : '') + '>' + o[1] + '</button>').join('') + '</div></div><div data-prog="' + VP_LV + '" data-color="#C4532F"></div></div>';
+  $('vpSeg').querySelectorAll('button').forEach(b => b.onclick = () => { VP_LV = b.dataset.k; renderVocabProg(); });
+  requestAnimationFrame(refreshCharts);
+}
+renderVocabProg();
 
 function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 </script>
