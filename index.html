@@ -106,7 +106,7 @@
   .sync{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#FFF4D6;color:#7A5A00;border:1px solid #F0DFA8;border-radius:99px;padding:5px 12px;font:500 12px Inter;display:none;z-index:11}
   .sync.on{display:block}
   /* Nav */
-  .nav{display:grid;grid-template-columns:1fr 1fr 1fr;background:#EFE8DC;border-radius:12px;padding:4px;gap:4px;margin:-8px 0 16px}
+  .nav{display:grid;grid-template-columns:repeat(4,1fr);background:#EFE8DC;border-radius:12px;padding:4px;gap:4px;margin:-8px 0 16px}
   .nav button{border:0;background:transparent;border-radius:9px;padding:9px;font:600 14px Inter,sans-serif;color:var(--muted);cursor:pointer}
   .nav button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   /* Tense list */
@@ -218,7 +218,7 @@
     #setup > #vocabProg .progbox{height:calc(100% - 12px);margin:0}
     #setup > .spacer{display:none}
     #setup > #startBtn{max-width:560px;justify-self:center;margin-top:8px}
-    #setup > .nav, #tenses > .nav, #notes > .nav{max-width:560px}
+    #home > .nav, #setup > .nav, #tenses > .nav, #notes > .nav{max-width:640px}
     #tenseList, #noteList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-content:start}
     #tenseList > .tgroup, #noteList > .tgroup, #tenseList > .mixed, #tenseList > .cheat, #tenseList > div{grid-column:1 / -1}
     #tenseList .trow, #noteList .trow{margin-bottom:0}
@@ -252,6 +252,32 @@
   .sheet input{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:500 14px Inter;color:var(--ink);background:#fff;text-transform:none;letter-spacing:0}
   .cfgStatus{font-size:13.5px;margin:12px 0;min-height:18px}
   .sheet .btn{margin-top:8px}
+  /* Home */
+  .spot{border-radius:22px;padding:18px 18px 16px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .spot .sl{font:600 11.5px Inter;letter-spacing:.1em;text-transform:uppercase;opacity:.85;display:flex;justify-content:space-between;gap:10px}
+  .spot h2{font:600 26px/1.15 Fraunces,serif;margin:10px 0 4px}
+  .spot .se{opacity:.9;font-size:14px}
+  .spot .sh{background:rgba(255,255,255,.14);border-radius:14px;padding:11px 13px;margin:14px 0;font-size:14.5px;line-height:1.5}
+  .spot .sb{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .spot button{border:0;border-radius:14px;padding:14px;font:600 15px Inter;cursor:pointer}
+  .spot .read{background:rgba(255,255,255,.18);color:#fff}
+  .spot .test{background:#fff;color:var(--ink)}
+  .spot .done{margin-top:10px;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;min-height:92px}
+  .tile i{font-style:normal;font-size:20px;margin-bottom:4px}
+  .tile b{font:600 15px Inter}.tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+  .week{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .week b{display:block;font:600 22px Inter}.week span{font-size:12px;color:var(--muted)}
+  .days{display:flex;gap:6px;justify-content:space-between;margin-top:14px}
+  .days div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+  .days div i{display:block;height:28px;border-radius:8px;background:#EFE8DC;margin-bottom:4px}
+  .days div.on i{background:var(--good)}.days div.today{color:var(--ink);font-weight:600}
+  @media (min-width:1024px){
+    #homeBody{display:grid;grid-template-columns:1.25fr 1fr;gap:0 22px;align-content:start}
+    #homeBody > .spot{grid-row:span 2;margin:0;align-self:start}
+    #homeBody > .tiles{grid-template-columns:1fr 1fr}
+  }
   .err{background:var(--bad-soft);color:var(--bad);padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:12px;display:none}
 </style>
 </head>
@@ -259,13 +285,23 @@
 <div class="app">
 
   <!-- SETUP -->
-  <section id="setup" class="screen on">
+  <section id="home" class="screen on">
     <div class="brand">
       <div class="logo">ñ</div>
-      <div><h1>Spanish Trainer</h1><small id="totalLbl">Loading your words…</small></div>
+      <div><h1>Spanish Trainer</h1><small id="homeSub">¡Hola!</small></div>
+      <button class="x gear" id="homeGear" aria-label="Settings" style="display:none"></button>
+    </div>
+    <div class="nav"></div>
+    <div class="scroll" id="homeBody"></div>
+  </section>
+
+  <section id="setup" class="screen">
+    <div class="brand">
+      <div class="logo">ñ</div>
+      <div><h1>Vocab</h1><small id="totalLbl">Loading your words…</small></div>
       <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <div class="nav"><button class="on" data-go="setup">Vocab</button><button class="" data-go="tenses">Tenses</button><button class="" data-go="notes">Grammar</button></div>
+    <div class="nav"></div>
     <div class="err" id="err"></div>
 
     <div class="group">
@@ -304,7 +340,7 @@
       <div class="logo">ñ</div>
       <div><h1>Tiempos verbales</h1><small>Rule, hook, examples, traps</small></div>
     </div>
-    <div class="nav"><button class="" data-go="setup">Vocab</button><button class="on" data-go="tenses">Tenses</button><button class="" data-go="notes">Grammar</button></div>
+    <div class="nav"></div>
     <div class="scroll" id="tenseList"></div>
   </section>
 
@@ -313,7 +349,7 @@
       <div class="logo">ñ</div>
       <div><h1>Grammar</h1><small>Rules, explanations and practice</small></div>
     </div>
-    <div class="nav"><button class="" data-go="setup">Vocab</button><button class="" data-go="tenses">Tenses</button><button class="on" data-go="notes">Grammar</button></div>
+    <div class="nav"></div>
     <div class="scroll" id="noteList"></div>
   </section>
 
@@ -536,7 +572,7 @@ function syncBadge(){
   const n = pendingCount();
   const t = BADGE_FLASH || (navigator.onLine === false ? 'Offline · ' + (n ? n + ' answer' + (n === 1 ? '' : 's') + ' saved on this device' : 'everything saves on this device') : '');
   $('sync').textContent = t;
-  $('sync').classList.toggle('on', !!t && !inExercise() && !$('setup').classList.contains('on'));
+  $('sync').classList.toggle('on', !!t && !inExercise() && !$('setup').classList.contains('on') && !$('home').classList.contains('on'));
 }
 window.addEventListener('online', () => { if (pendingCount()) flashBadge('Back online · syncing your answers…', 8000); if (MODE !== 'app') flush(); });
 window.addEventListener('offline', () => syncBadge());
@@ -547,7 +583,7 @@ setInterval(flush, 15000);
 const $ = id => document.getElementById(id);
 const S = { count:10, levels:[], dir:'en-es', setup:null, deck:[], i:0, results:[], flipped:false };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (!['practice','drill','done','drillDone'].includes(id) && typeof hideToast === 'function') hideToast(); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); }
 function fail(e){ const el=$('err'); el.textContent = (e && e.message) || String(e); el.style.display='block'; }
 
 /* ---------- Setup ---------- */
@@ -595,6 +631,7 @@ function loadSetup(){
     S.setup = s;
     $('totalLbl').textContent = s.total + ' words' + (MODE === 'app' ? ' · ' + syncLabel() : ' in your list');
     renderLevels();
+    if ($('home').classList.contains('on')) renderHome();
   }).catch(fail);
 }
 function syncLabel(){
@@ -1014,7 +1051,7 @@ function openTense(id){
   show('tense');
 }
 $('tenseBack').onclick = () => show(BACK);
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
 /* ---------- Exercises: [sentence with ___, hint, answer, English, [alternatives]] ---------- */
 const EX = {
  'presente':[
@@ -1188,7 +1225,7 @@ function startDrill(id){
   const pool = id === 'mixed'
     ? shuffle(Object.keys(EX).filter(k => !['construcciones','pret-vs-imp','fut-vs-cond'].includes(k)).flatMap(k => EX[k].map(e => ({ e, t:k })))).slice(0, 12)
     : shuffle(EX[id].map(e => ({ e, t:id })));
-  D.items = pool; D.i = 0; D.res = []; D.id = id; D.scoreKey = id; D.conj = false; $('dUndoTop').disabled = true;
+  D.items = pool; D.i = 0; D.res = []; D.id = id; D.scoreKey = id; D.conj = false; D.spot = false; $('dUndoTop').disabled = true;
   D.from = id === 'mixed' ? 'tenses' : 'tense';
   $('drillMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === D.mode));
   show('drill'); renderDrill();
@@ -1267,6 +1304,7 @@ $('dUndoTop').onclick = () => { UNDO = drillUndo; undo(); };
 function drillFinish(){
   const n = D.res.length, g = D.res.filter(r => r.ok).length, pct = n ? Math.round(g / n * 100) : 0;
   if (n === D.items.length && !D.retry) saveScore(D.scoreKey, g + '/' + n);
+  if (D.spot && !D.retry && n){ markSpotDone(g + '/' + n); D.spot = false; }
   if (!D.retry) logProgress(D.scoreKey, D.id === 'mixed' ? 'Mixed practice' : tenseName(D.id), g, n);
   D.retry = false;
   const missed = D.res.filter(r => !r.ok);
@@ -1433,7 +1471,7 @@ function startPractice(id){
     const gen = weightedPick(tenses.flatMap(genPool), PR.n - nHand).map(x => x.make());
     items = shuffle(gen.concat(shuffle(handmade).slice(0, nHand)));
   }
-  D.items = items; D.i = 0; D.res = []; D.id = id; D.scoreKey = id; D.conj = false; $('dUndoTop').disabled = true;
+  D.items = items; D.i = 0; D.res = []; D.id = id; D.scoreKey = id; D.conj = false; D.spot = false; $('dUndoTop').disabled = true;
   D.from = id === 'mixed' ? 'tenses' : 'tense';
   $('drillMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === D.mode));
   show('drill'); renderDrill();
@@ -1764,7 +1802,7 @@ function startNoteDrill(id){
     if (seen.has(it.e[0])) continue;
     seen.add(it.e[0]); it.t = id; items.push(it);
   }
-  D.items = items; D.i = 0; D.res = []; D.id = id; D.scoreKey = 'note:' + id; D.conj = false; D.from = 'note'; $('dUndoTop').disabled = true;
+  D.items = items; D.i = 0; D.res = []; D.id = id; D.scoreKey = 'note:' + id; D.conj = false; D.spot = false; D.from = 'note'; $('dUndoTop').disabled = true;
   $('drillMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === D.mode));
   show('drill'); renderDrill();
 }
@@ -2728,6 +2766,80 @@ function genAdjPos(){
 }
 
 NOTE_GEN['imperativo-pronombres'] = genCmd; NOTE_GEN['bien-bueno'] = genBueno; NOTE_GEN['adj-posicion'] = genAdjPos;
+
+/* ---------- Home: spotlight of the day ---------- */
+const TABS = [['home','Home'],['setup','Vocab'],['tenses','Tenses'],['notes','Grammar']];
+document.querySelectorAll('.nav').forEach(n => {
+  const scr = n.closest('.screen').id;
+  n.innerHTML = TABS.map(([id, l]) => '<button class="' + (id === scr ? 'on' : '') + '" data-go="' + id + '">' + l + '</button>').join('');
+  n.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.go === 'home') renderHome(); show(b.dataset.go); });
+});
+function dayNum(d){ d = d || new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); }
+function spotPool(){
+  return TENSES.filter(t => t.id !== 'raros').map(t => ({ id:t.id, kind:'tense', name:t.name, en:t.en, hook:t.hook, color:t.color }))
+    .concat(NOTES.filter(n => n.group !== 'hidden' && NOTE_GEN[n.id]).map(n => ({ id:n.id, kind:'note', name:n.name, en:n.en, hook:(n.blocks.find(b => b.hook) || {}).hook || '', color:n.color })));
+}
+function spotFor(day){
+  const pool = spotPool(), n = pool.length;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const k = [7, 11, 13, 17, 19, 23, 29].find(x => gcd(x, n) === 1);
+  return pool[((day * k) % n + n) % n];          // walks through every topic before repeating
+}
+function spotDone(){ try { return JSON.parse(localStorage.getItem('spotDone') || '{}'); } catch(e) { return {}; } }
+function markSpotDone(score){ const d = spotDone(); d[dayNum()] = score; try { localStorage.setItem('spotDone', JSON.stringify(d)); } catch(e) {} }
+function spotStreak(){
+  const d = spotDone(); let s = 0, day = dayNum();
+  if (!d[day]) day--;
+  while (d[day]){ s++; day--; }
+  return s;
+}
+function openTopic(sp){ if (sp.kind === 'tense') openTense(sp.id); else openNote(sp.id); }
+function testTopic(sp){
+  PR.n = 10;
+  if (sp.kind === 'tense') startPractice(sp.id); else startNoteDrill(sp.id);
+  D.spot = true;
+}
+function weekStats(){
+  const today = dayNum(), from = today - 6, rows = PLOG.filter(r => dayNum(new Date(r.t)) >= from);
+  const days = new Set(rows.map(r => dayNum(new Date(r.t))));
+  const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.c / r.n, 0) / rows.length * 100) : 0;
+  return { rounds: rows.length, pct, days, from, today };
+}
+function renderHome(){
+  const sp = spotFor(dayNum()), done = spotDone()[dayNum()], streak = spotStreak();
+  const hr = new Date().getHours(), hi = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
+  $('homeSub').textContent = hi + (MODE === 'app' ? ' · ' + syncLabel() : '');
+  const date = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+  let h = '<div class="spot" style="background:' + sp.color + '">' +
+    '<div class="sl"><span>✦ Spotlight of the day</span><span>' + date + '</span></div>' +
+    '<h2>' + esc(sp.name) + '</h2><div class="se">' + esc(sp.en) + '</div>' +
+    (sp.hook ? '<div class="sh">' + esc(sp.hook) + '</div>' : '<div style="height:14px"></div>') +
+    '<div class="sb"><button class="read" id="spRead">Read</button><button class="test" id="spTest">' + (done ? 'Test again' : 'Test me · 10') + '</button></div>' +
+    (done ? '<div class="done">✓ Done today · ' + esc(done) + (streak > 1 ? ' · 🔥 ' + streak + ' days in a row' : '') + '</div>' : (streak ? '<div class="done">🔥 ' + streak + '-day streak. Keep it going.</div>' : '')) +
+    '</div>';
+  const learn = S.setup ? S.setup.levels.filter(l => !l.known).reduce((a, l) => a + l.count, 0) : 0;
+  h += '<div class="tiles">' +
+    '<button class="tile" data-t="vocab"><i>🗂️</i><b>Vocab</b><small>' + (learn ? learn + ' words to learn' : 'Practise your words') + '</small></button>' +
+    '<button class="tile" data-t="mixed"><i>🔀</i><b>Mixed tenses</b><small>Every tense, every person</small></button>' +
+    '<button class="tile" data-t="cheat"><i>📋</i><b>Cheat sheet</b><small>All tenses on one page</small></button>' +
+    '<button class="tile" data-t="grammar"><i>📚</i><b>Grammar</b><small>Pronouns, por/para, questions…</small></button></div>';
+  const w = weekStats();
+  const dn = ['M','T','W','T','F','S','S'];
+  h += '<div class="box"><h3>Last 7 days</h3><div class="week"><div><b>' + w.rounds + '</b><span>rounds</span></div><div><b>' + (w.rounds ? w.pct + '%' : '–') + '</b><span>average</span></div><div><b>' + w.days.size + '/7</b><span>days practised</span></div></div>' +
+    '<div class="days">' + Array.from({ length:7 }, (_, i) => { const d = w.from + i, dt = new Date(d * 86400000); return '<div class="' + (w.days.has(d) ? 'on' : '') + (d === w.today ? ' today' : '') + '"><i></i>' + dn[(dt.getUTCDay() + 6) % 7] + '</div>'; }).join('') + '</div></div>';
+  $('homeBody').innerHTML = h;
+  $('spRead').onclick = () => { openTopic(sp); BACK = 'home'; };
+  $('spTest').onclick = () => testTopic(sp);
+  $('homeBody').querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    const t = b.dataset.t;
+    if (t === 'vocab') show('setup');
+    else if (t === 'mixed'){ PR.n = 20; startPractice('mixed'); }
+    else if (t === 'cheat'){ openNote('chuleta'); BACK = 'home'; }
+    else show('notes');
+  });
+}
+if (MODE === 'app'){ $('homeGear').innerHTML = $('gearBtn').innerHTML; $('homeGear').style.display = 'grid'; $('homeGear').onclick = openSettings; }
+renderHome();
 
 let BACK = 'tenses';
 renderTenseList();
