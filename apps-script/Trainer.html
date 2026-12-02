@@ -218,7 +218,7 @@
     #setup > #vocabProg .progbox{height:calc(100% - 12px);margin:0}
     #setup > .spacer{display:none}
     #setup > #startBtn{max-width:560px;justify-self:center;margin-top:8px}
-    #home > .nav, #setup > .nav, #tenses > .nav, #notes > .nav{max-width:640px}
+    #home > .nav, #setup > .nav, #tenses > .nav, #notes > .nav{max-width:none}
     #tenseList, #noteList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-content:start}
     #tenseList > .tgroup, #noteList > .tgroup, #tenseList > .mixed, #tenseList > .cheat, #tenseList > div{grid-column:1 / -1}
     #tenseList .trow, #noteList .trow{margin-bottom:0}
@@ -244,6 +244,7 @@
   }
   .brand .gear{margin-left:auto;width:42px;height:42px;padding:0;place-items:center;color:var(--ink);align-self:center}
   .brand .gear svg{display:block}
+  .brand .gear + .gear{margin-left:8px}
   .modal{position:fixed;inset:0;background:rgba(30,36,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex}
   .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -267,6 +268,12 @@
   .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;min-height:92px}
   .tile i{font-style:normal;font-size:20px;margin-bottom:4px}
   .tile b{font:600 15px Inter}.tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+  .streak{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .streak .fl{font-size:34px;line-height:1}
+  .streak b{display:block;font:600 22px Inter;white-space:nowrap}.streak small{color:var(--muted);font-size:13px}
+  .streak > div:nth-child(2){min-width:0}
+  .streak .fz{margin-left:auto;text-align:right;flex-shrink:0;max-width:110px}.streak .fz b{font-size:18px;color:#2F5D8A}
+  .days div.frz i{background:#CFE0F2;position:relative}.days div.frz i:after{content:'❄';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#2F5D8A}
   .week{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
   .week b{display:block;font:600 22px Inter}.week span{font-size:12px;color:var(--muted)}
   .days{display:flex;gap:6px;justify-content:space-between;margin-top:14px}
@@ -274,9 +281,9 @@
   .days div i{display:block;height:28px;border-radius:8px;background:#EFE8DC;margin-bottom:4px}
   .days div.on i{background:var(--good)}.days div.today{color:var(--ink);font-weight:600}
   @media (min-width:1024px){
-    #homeBody{display:grid;grid-template-columns:1.25fr 1fr;gap:0 22px;align-content:start}
-    #homeBody > .spot{grid-row:span 2;margin:0;align-self:start}
-    #homeBody > .tiles{grid-template-columns:1fr 1fr}
+    #home.on{width:100%;max-width:760px;margin:0 auto}
+    #homeBody > .tiles{grid-template-columns:repeat(4,1fr)}
+    #homeBody .tile{min-height:112px}
   }
   .remBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
   .remRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -309,6 +316,7 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Vocab</h1><small id="totalLbl">Loading your words…</small></div>
+      <button class="x gear add" id="addBtn" aria-label="Add a word"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="nav"></div>
@@ -465,6 +473,19 @@
 </div>
 
 <div class="sync" id="sync"></div>
+<div class="modal" id="addModal">
+  <div class="sheet">
+    <h2>Add a word</h2>
+    <label>Spanish<input id="awEs" placeholder="e.g. la nevera" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es"></label>
+    <label>English<input id="awEn" placeholder="e.g. the fridge" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Example sentence <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span><input id="awEx" placeholder="e.g. La leche está en la nevera." autocomplete="off" lang="es"></label>
+    <label>Importance</label>
+    <div class="chips" id="awImp" style="margin-top:8px"><button class="chip on" data-v="1">1 · core</button><button class="chip" data-v="2">2 · useful</button><button class="chip" data-v="3">3 · nice to know</button></div>
+    <div class="cfgStatus" id="awStatus"></div>
+    <button class="btn primary" id="awSave">Add word</button>
+    <button class="btn ghost" id="awClose">Done</button>
+  </div>
+</div>
 <div class="modal" id="setModal">
   <div class="sheet">
     <h2>Settings</h2>
@@ -544,6 +565,7 @@ const DEMO_ROWS = [
 const DEMO = {
   getSetup: () => ({ total: DEMO_ROWS.length, levels: [{level:1,count:6},{level:2,count:1},{level:4,count:0,known:true}] }),
   getDeck: o => DEMO_ROWS.slice(0, o.count || 99).map(r => ({...r, dir: o.direction==='mix' ? (Math.random()<.5?'en-es':'es-en') : o.direction})),
+  addWord: (es, en, ex, imp) => { DEMO_ROWS.push({ row: DEMO_ROWS.length + 2, es, en, ex, imp: +imp, correct:0, seen:0 }); return { row: DEMO_ROWS.length + 1 }; },
   recordResult: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; },
   undoResult: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; },
   markKnown: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; }
@@ -644,7 +666,7 @@ flush(); // send anything left from a previous offline session
 function loadSetup(){
   return call('getSetup').then(s => {
     S.setup = s;
-    $('totalLbl').textContent = s.total + ' words' + (MODE === 'app' ? ' · ' + syncLabel() : ' in your list');
+    $('totalLbl').textContent = s.total + (s.total === 1 ? ' word' : ' words') + (MODE === 'app' ? ' · ' + syncLabel() : ' in your list');
     renderLevels();
     if ($('home').classList.contains('on')) renderHome();
   }).catch(fail);
@@ -2821,6 +2843,21 @@ function weekStats(){
   const pct = rows.length ? Math.round(rows.reduce((a, r) => a + r.c / r.n, 0) / rows.length * 100) : 0;
   return { rounds: rows.length, pct, days, from, today };
 }
+// Overall streak: consecutive days with at least one round. A freeze is earned every 14 streak days
+// (max 2 banked) and is used automatically on a missed day. Built from the synced history, so all devices agree.
+const FREEZE_EVERY = 14, FREEZE_MAX = 2;
+function streakInfo(){
+  const days = new Set(PLOG.map(r => dayNum(new Date(r.t)))), today = dayNum();
+  if (!days.size) return { streak:0, freezes:0, frozen:new Set(), today:false, next:FREEZE_EVERY };
+  let d = Math.min(...days), streak = 0, freezes = 0, frozen = new Set(), sinceEarn = 0;
+  for (; d <= today; d++){
+    if (days.has(d)){ streak++; sinceEarn++; if (sinceEarn >= FREEZE_EVERY){ sinceEarn = 0; freezes = Math.min(FREEZE_MAX, freezes + 1); } }
+    else if (d === today){ /* today isn't over yet */ }
+    else if (freezes > 0 && streak > 0){ freezes--; frozen.add(d); }
+    else { streak = 0; sinceEarn = 0; }
+  }
+  return { streak, freezes, frozen, today: days.has(today), next: FREEZE_EVERY - sinceEarn };
+}
 function renderHome(){
   const sp = spotFor(dayNum()), done = spotDone()[dayNum()], streak = spotStreak();
   const hr = new Date().getHours(), hi = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
@@ -2841,8 +2878,12 @@ function renderHome(){
     '<button class="tile" data-t="grammar"><i>📚</i><b>Grammar</b><small>Pronouns, por/para, questions…</small></button></div>';
   const w = weekStats();
   const dn = ['M','T','W','T','F','S','S'];
-  h += '<div class="box"><h3>Last 7 days</h3><div class="week"><div><b>' + w.rounds + '</b><span>rounds</span></div><div><b>' + (w.rounds ? w.pct + '%' : '–') + '</b><span>average</span></div><div><b>' + w.days.size + '/7</b><span>days practised</span></div></div>' +
-    '<div class="days">' + Array.from({ length:7 }, (_, i) => { const d = w.from + i, dt = new Date(d * 86400000); return '<div class="' + (w.days.has(d) ? 'on' : '') + (d === w.today ? ' today' : '') + '"><i></i>' + dn[(dt.getUTCDay() + 6) % 7] + '</div>'; }).join('') + '</div></div>';
+  const st = streakInfo();
+  h += '<div class="box"><div class="streak"><div class="fl">' + (st.streak ? '🔥' : '🌱') + '</div><div><b>' + st.streak + '-day streak</b><small>' +
+    (st.streak ? (st.today ? 'Practised today. See you tomorrow.' : 'Practise today to keep it going.') : 'Practise today to start one.') + '</small></div>' +
+    '<div class="fz"><b>❄️ ' + st.freezes + '</b><small>' + (st.freezes >= FREEZE_MAX ? 'freezes (max)' : 'freeze' + (st.freezes === 1 ? '' : 's') + ' · next in ' + st.next + ' day' + (st.next === 1 ? '' : 's')) + '</small></div></div>' +
+    '<h3>Last 7 days</h3><div class="week"><div><b>' + w.rounds + '</b><span>rounds</span></div><div><b>' + (w.rounds ? w.pct + '%' : '–') + '</b><span>average</span></div><div><b>' + w.days.size + '/7</b><span>days practised</span></div></div>' +
+    '<div class="days">' + Array.from({ length:7 }, (_, i) => { const d = w.from + i, dt = new Date(d * 86400000); return '<div class="' + (w.days.has(d) ? 'on' : st.frozen.has(d) ? 'frz' : '') + (d === w.today ? ' today' : '') + '"><i></i>' + dn[(dt.getUTCDay() + 6) % 7] + '</div>'; }).join('') + '</div></div>';
   $('homeBody').innerHTML = h;
   $('spRead').onclick = () => { openTopic(sp); BACK = 'home'; };
   $('spTest').onclick = () => testTopic(sp);
@@ -2900,6 +2941,7 @@ const BACKNAV = MODE === 'app';
 function armBack(){ if (!BACKNAV) return; try { if (!history.state || history.state.st !== 'app') history.pushState({ st:'app' }, ''); } catch(e) {} }
 function onScreen(id){ return $(id) && $(id).classList.contains('on'); }
 function goBack(){
+  if ($('addModal').classList.contains('on')){ $('addModal').classList.remove('on'); return true; }
   if ($('setModal').classList.contains('on')){ $('setModal').classList.remove('on'); return true; }
   if (onScreen('practice')){ $('quitBtn').click(); return true; }
   if (onScreen('drill')){ $('dQuit').click(); return true; }
@@ -2926,6 +2968,29 @@ if (BACKNAV){
   ['gearBtn','homeGear'].forEach(id => { if ($(id)) $(id).onclick = () => openSettings(); });
   $('cfgClose').onclick = () => { $('setModal').classList.remove('on'); if (onScreen('home') && history.state && history.state.st === 'app') { try { history.back(); } catch(e) {} } };
 }
+
+/* ---------- Add a word ---------- */
+let AW_IMP = 1;
+function openAdd(){ ['awEs','awEn','awEx'].forEach(id => $(id).value = ''); $('awStatus').textContent = ''; $('addModal').classList.add('on'); setTimeout(() => $('awEs').focus(), 50); if (typeof armBack === 'function') armBack(); }
+$('addBtn').onclick = openAdd;
+$('awClose').onclick = () => $('addModal').classList.remove('on');
+$('awImp').querySelectorAll('button').forEach(b => b.onclick = () => { AW_IMP = +b.dataset.v; $('awImp').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+function awStatus(t, k){ $('awStatus').textContent = t; $('awStatus').style.color = k === 'good' ? 'var(--good)' : k === 'bad' ? 'var(--bad)' : 'var(--muted)'; }
+function saveWord(){
+  const es = $('awEs').value.trim(), en = $('awEn').value.trim(), ex = $('awEx').value.trim();
+  if (!es || !en){ awStatus('Add both the Spanish and the English.', 'bad'); return; }
+  const done = () => { awStatus('✓ Added “' + es + '”. Add another, or tap Done.', 'good'); ['awEs','awEn','awEx'].forEach(id => $(id).value = ''); $('awEs').focus(); loadSetup(); };
+  if (MODE === 'app'){
+    if (VOC.some(r => r.es.trim().toLowerCase() === es.toLowerCase())){ awStatus('“' + es + '” is already in your list.', 'bad'); return; }
+    VOC.push({ row: -Date.now(), es, en, ex, imp: AW_IMP, correct:0, seen:0, streak:0 }); saveVoc();
+    enqueue('addWord', es, en, ex, AW_IMP); done();
+  } else {
+    awStatus('Saving…');
+    call('addWord', es, en, ex, AW_IMP).then(r => { if (r && r.dup) awStatus('“' + es + '” is already in your list.', 'bad'); else done(); }).catch(e => awStatus('✕ ' + (e.message || e), 'bad'));
+  }
+}
+$('awSave').onclick = saveWord;
+['awEs','awEn','awEx'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (id === 'awEs') $('awEn').focus(); else saveWord(); } }));
 
 let BACK = 'tenses';
 renderTenseList();

@@ -290,7 +290,7 @@ function getAll() {
   return readRows_().rows;
 }
 
-const API_FNS = { getAll: getAll, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
+const API_FNS = { getAll: getAll, addWord: addWord, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
                   logRound: logRound, deleteRound: deleteRound, getProgress: getProgress };
 
 function doPost(e) {
@@ -311,4 +311,29 @@ function doPost(e) {
 function appSetupInfo() {
   Logger.log('Sheet link: ' + (ScriptApp.getService().getUrl() || 'not deployed yet: Deploy > New deployment > Web app'));
   Logger.log('Key: ' + getApiKey_());
+}
+
+
+// Adds a word from the app's + button. Skips duplicates (same Spanish).
+function addWord(es, en, ex, imp) {
+  es = String(es || '').trim(); en = String(en || '').trim();
+  if (!es || !en) throw new Error('Spanish and English are both needed');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getSheet_();
+    const cols = getCols_(sh);
+    const last = sh.getLastRow();
+    if (last > 1) {
+      const have = sh.getRange(2, cols.es, last - 1, 1).getValues().map(r => String(r[0]).trim().toLowerCase());
+      if (have.indexOf(es.toLowerCase()) !== -1) return { dup: true };
+    }
+    const row = last + 1, vals = new Array(sh.getLastColumn()).fill('');
+    vals[cols.es - 1] = es; vals[cols.en - 1] = en; vals[cols.ex - 1] = String(ex || '').trim();
+    vals[cols.imp - 1] = Number(imp) || 1; vals[cols.correct - 1] = 0;
+    sh.getRange(row, 1, 1, vals.length).setValues([vals]);
+    return { row: row };
+  } finally {
+    lock.releaseLock();
+  }
 }
