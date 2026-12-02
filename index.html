@@ -272,6 +272,9 @@
   .spot button{border:0;border-radius:14px;padding:14px;font:600 15px Inter;cursor:pointer}
   .spot .read{background:rgba(255,255,255,.18);color:#fff}
   .spot .test{background:#fff;color:var(--ink)}
+  .spot.col{padding:14px 18px}.spot.col .spBody{display:none}
+  .spot .sl{align-items:center}
+  .spot .spTog{background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:6px 14px;font:600 12.5px Inter;letter-spacing:0;text-transform:none}
   .spot .done{margin-top:10px;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:center}
   .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;min-height:92px}
@@ -2902,18 +2905,20 @@ function streakInfo(){
   }
   return { streak, freezes, frozen, today: days.has(today), next: FREEZE_EVERY - sinceEarn };
 }
+let SPOT_OPEN = null; // the day you reopened a finished spotlight
 function renderHome(){
   const sp = spotFor(dayNum()), done = spotDone()[dayNum()], streak = spotStreak();
   const hr = new Date().getHours(), hi = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
   $('homeSub').textContent = hi + (MODE === 'app' ? ' · ' + syncLabel() : '');
   const date = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
-  let h = '<div class="spot" style="background:' + sp.color + '">' +
-    '<div class="sl"><span>✦ Spotlight of the day</span><span>' + date + '</span></div>' +
-    '<h2>' + esc(sp.name) + '</h2><div class="se">' + esc(sp.en) + '</div>' +
+  const col = done && SPOT_OPEN !== dayNum();
+  let h = '<div class="spot' + (col ? ' col' : '') + '" style="background:' + sp.color + '">' +
+    '<div class="sl"><span>✦ Spotlight of the day' + (done ? ' · ✓ done' : '') + '</span>' + (done ? '<button class="spTog" id="spTog">' + (col ? 'Show' : 'Hide') + '</button>' : '<span>' + date + '</span>') + '</div>' +
+    '<div class="spBody"><h2>' + esc(sp.name) + '</h2><div class="se">' + esc(sp.en) + '</div>' +
     (sp.hook ? '<div class="sh">' + esc(sp.hook) + '</div>' : '<div style="height:14px"></div>') +
     '<div class="sb"><button class="read" id="spRead">Read</button><button class="test" id="spTest">' + (done ? 'Test again' : 'Test me · 10') + '</button></div>' +
     (done ? '<div class="done">✓ Done today · ' + esc(done) + (streak > 1 ? ' · 🔥 ' + streak + ' days in a row' : '') + '</div>' : (streak ? '<div class="done">🔥 ' + streak + '-day streak. Keep it going.</div>' : '')) +
-    '</div>';
+    '</div></div>';
   const learn = S.setup ? S.setup.levels.filter(l => !l.known).reduce((a, l) => a + l.count, 0) : 0;
   h += '<div class="tiles">' +
     '<button class="tile" data-t="vocab"><i>🗂️</i><b>Vocab</b><small>' + (learn ? learn + ' words to learn' : 'Practise your words') + '</small></button>' +
@@ -2931,6 +2936,7 @@ function renderHome(){
   $('homeBody').innerHTML = h;
   $('spRead').onclick = () => { openTopic(sp); BACK = 'home'; };
   $('spTest').onclick = () => testTopic(sp);
+  if ($('spTog')) $('spTog').onclick = () => { SPOT_OPEN = col ? dayNum() : null; renderHome(); };
   $('homeBody').querySelectorAll('.tile').forEach(b => b.onclick = () => {
     const t = b.dataset.t;
     if (t === 'vocab') show('setup');

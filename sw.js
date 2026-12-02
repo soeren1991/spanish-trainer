@@ -1,5 +1,5 @@
 // Spanish Trainer service worker: keeps the app on the phone so it opens fully offline.
-const CACHE = 'spanish-trainer-v5';
+const CACHE = 'spanish-trainer-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
