@@ -104,13 +104,7 @@ function readRows_() {
 
 function getSetup() {
   const { rows } = readRows_();
-  const levels = {};
-  rows.forEach(r => levels[r.imp] = (levels[r.imp] || 0) + 1);
-  return {
-    total: rows.length,
-    levels: Object.keys(levels).map(Number).sort((a, b) => a - b)
-      .map(l => ({ level: l, count: levels[l], known: l === KNOWN_LEVEL }))
-  };
+  return levelStats_(rows, KNOWN_LEVEL);
 }
 
 /**
@@ -196,6 +190,26 @@ function undoResult(row, es, wasOk, prevStreak, prevImp) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Per-level counts plus a breakdown for the progress panel (same logic runs offline in the app)
+function levelStats_(rows, known) {
+  const L = {};
+  rows.forEach(r => {
+    const s = L[r.imp] || (L[r.imp] = { level: r.imp, count: 0, fresh: 0, learning: 0, close: 0, correct: 0, seen: 0, known: r.imp === known });
+    s.count++; s.correct += r.correct || 0; s.seen += r.seen || 0;
+    if (!r.seen) s.fresh++; else if ((r.streak || 0) >= 3) s.close++; else s.learning++;
+  });
+  return { total: rows.length, levels: Object.keys(L).map(Number).sort((a, b) => a - b).map(l => L[l]) };
+}
+
+// Move a word to another level from the card during practice (4 = Known)
+function setLevel(row, es, imp) {
+  const sh = getSheet_();
+  const cols = getCols_(sh);
+  const r = locate_(sh, cols, row, es);
+  if (r) sh.getRange(r, cols.imp).setValue(Number(imp) || 1);
+  return !!r;
 }
 
 function markKnown(row, es) {
@@ -290,7 +304,7 @@ function getAll() {
   return readRows_().rows;
 }
 
-const API_FNS = { getAll: getAll, addWord: addWord, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
+const API_FNS = { getAll: getAll, addWord: addWord, setLevel: setLevel, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
                   logRound: logRound, deleteRound: deleteRound, getProgress: getProgress };
 
 function doPost(e) {

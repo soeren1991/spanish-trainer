@@ -74,6 +74,19 @@
   .prompt-sm{font-size:14px;color:var(--muted);margin-bottom:10px}
   .ex{margin-top:16px;font-size:14px;color:var(--muted);font-style:italic;max-width:32ch}
   .hint{position:absolute;bottom:18px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .lvlRow{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:600 11.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .lvlPick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#EFE8DC;border-radius:12px;padding:3px}
+  .lvlPick button{border:0;background:none;border-radius:9px;padding:7px 2px;font:500 12.5px Inter;color:var(--muted);cursor:pointer;white-space:nowrap;letter-spacing:0;text-transform:none}
+  .lvlPick button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .lvlPick button[data-v="4"].on{color:var(--good)}
+  @media (max-width:380px){ .lvlRow > span{display:none} }
+  .lvStats .lv{padding:10px 0;border-top:1px solid var(--line)}.lvStats .lv:first-of-type{border-top:0;padding-top:2px}
+  .lvStats .lvHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+  .lvStats .lvHead b{font-weight:600}.lvStats .lvHead span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .lvBar{display:flex;gap:2px;height:10px;margin-top:8px}
+  .lvBar i{display:block;border-radius:4px;min-width:4px}
+  .lvKey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+  .lvKey i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .known{position:absolute;bottom:14px;border:0;background:none;color:var(--muted);font:500 12.5px Inter;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 
   .answer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .25s}
@@ -344,6 +357,7 @@
     </div>
 
     <div id="vocabProg"></div>
+    <div id="levelProg"></div>
     <div class="spacer"></div>
     <button class="btn primary" id="startBtn" disabled>Start practising</button>
   </section>
@@ -425,12 +439,12 @@
       <div class="bar"><i id="barFill"></i></div>
       <div class="count" id="countLbl">1/10</div>
     </div>
+    <div class="lvlRow"><span>Level</span><div class="lvlPick" id="lvlPick"><button data-v="1">1 · core</button><button data-v="2">2 · useful</button><button data-v="3">3 · nice</button><button data-v="4">Known</button></div></div>
 
     <div class="stage">
       <div class="card" id="card">
         <div class="face front">
           <div class="lang" id="frontLang">English</div>
-          <div class="imp" id="impTag">1</div>
           <div class="prompt-sm" id="frontHint">How do you say…</div>
           <div class="word" id="frontWord"></div>
           <div class="hint">Tap to reveal</div>
@@ -523,9 +537,7 @@ function apiCall(fn, args){
 const KNOWN = 4, KNOWN_STREAK = 5;
 const LOCAL = {
   getSetup(){
-    const lv = {};
-    VOC.forEach(r => lv[r.imp] = (lv[r.imp] || 0) + 1);
-    return { total: VOC.length, levels: Object.keys(lv).map(Number).sort((a, b) => a - b).map(l => ({ level:l, count:lv[l], known: l === KNOWN })) };
+    return levelStats(VOC);
   },
   getDeck(o){
     const want = o.levels && o.levels.length ? o.levels : null;
@@ -536,14 +548,24 @@ const LOCAL = {
     return shuffle(pool).map(r => { delete r._s; r.dir = o.direction === 'mix' ? (Math.random() < .5 ? 'en-es' : 'es-en') : (o.direction || 'en-es'); return r; });
   }
 };
+function levelStats(rows){
+  const L = {};
+  rows.forEach(r => {
+    const s = L[r.imp] || (L[r.imp] = { level:r.imp, count:0, fresh:0, learning:0, close:0, correct:0, seen:0, known: r.imp === KNOWN });
+    s.count++; s.correct += r.correct || 0; s.seen += r.seen || 0;
+    if (!r.seen) s.fresh++; else if ((r.streak || 0) >= 3) s.close++; else s.learning++;
+  });
+  return { total: rows.length, levels: Object.keys(L).map(Number).sort((a, b) => a - b).map(l => L[l]) };
+}
 function vocRow(row, es){ return VOC.find(r => r.row === row && r.es === es) || VOC.find(r => r.es === es); }
 function localApply(fn, args){
   if (MODE !== 'app') return;
-  const r = (fn === 'recordResult' || fn === 'undoResult' || fn === 'markKnown') ? vocRow(args[0], args[1]) : null;
+  const r = (fn === 'recordResult' || fn === 'undoResult' || fn === 'markKnown' || fn === 'setLevel') ? vocRow(args[0], args[1]) : null;
   if (!r) return;
   if (fn === 'recordResult'){ r.seen = (r.seen || 0) + 1; if (args[2]) r.correct = (r.correct || 0) + 1; r.streak = args[2] ? (r.streak || 0) + 1 : 0; if (r.streak >= KNOWN_STREAK) r.imp = KNOWN; }
   if (fn === 'undoResult'){ r.seen = Math.max(0, (r.seen || 0) - 1); if (args[2]) r.correct = Math.max(0, (r.correct || 0) - 1); if (args[3] != null) r.streak = args[3]; if (args[4] != null) r.imp = args[4]; }
   if (fn === 'markKnown') r.imp = KNOWN;
+  if (fn === 'setLevel') r.imp = +args[2];
   saveVoc();
 }
 function call(fn, ...args){
@@ -559,7 +581,8 @@ const DEMO_ROWS = [
   ['nevera','fridge','',1],['la media','the average','',2],['satisfacer','to satisfy','',1]
 ].map((r,i)=>({row:i+2,es:r[0],en:r[1],ex:r[2],imp:r[3],correct:0,seen:0}));
 const DEMO = {
-  getSetup: () => ({ total: DEMO_ROWS.length, levels: [{level:1,count:6},{level:2,count:1},{level:4,count:0,known:true}] }),
+  getSetup: () => levelStats(DEMO_ROWS),
+  setLevel: (row, es, imp) => { const r = DEMO_ROWS.find(x => x.row === row); if (r) r.imp = +imp; return true; },
   getDeck: o => DEMO_ROWS.slice(0, o.count || 99).map(r => ({...r, dir: o.direction==='mix' ? (Math.random()<.5?'en-es':'es-en') : o.direction})),
   addWord: (es, en, ex, imp) => { DEMO_ROWS.push({ row: DEMO_ROWS.length + 2, es, en, ex, imp: +imp, correct:0, seen:0 }); return { row: DEMO_ROWS.length + 1 }; },
   recordResult: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; },
@@ -616,7 +639,7 @@ setInterval(flush, 15000);
 const $ = id => document.getElementById(id);
 const S = { count:10, levels:[], dir:'en-es', setup:null, deck:[], i:0, results:[], flipped:false };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (!['practice','drill','done','drillDone'].includes(id) && typeof hideToast === 'function') hideToast(); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (!['practice','drill','done','drillDone'].includes(id) && typeof hideToast === 'function') hideToast(); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); if (id === 'setup' && S.setup && MODE !== 'gas') loadSetup(); }
 function fail(e){ const el=$('err'); el.textContent = (e && e.message) || String(e); el.style.display='block'; }
 
 /* ---------- Setup ---------- */
@@ -663,9 +686,23 @@ function loadSetup(){
   return call('getSetup').then(s => {
     S.setup = s;
     $('totalLbl').textContent = s.total + (s.total === 1 ? ' word' : ' words') + (MODE === 'app' ? ' · ' + syncLabel() : ' in your list');
-    renderLevels();
+    renderLevels(); renderLevelStats(s);
     if ($('home').classList.contains('on')) renderHome();
   }).catch(fail);
+}
+const LV_COL = { fresh:'#E3DACB', learning:'#E59A7C', close:'#2E7D5B' };
+function renderLevelStats(s){
+  const lv = (s.levels || []).filter(l => l.count);
+  if (!lv.length){ $('levelProg').innerHTML = ''; return; }
+  const row = l => {
+    if (l.known) return '<div class="lv"><div class="lvHead"><b>⭐ Known</b><span>' + l.count + ' word' + (l.count === 1 ? '' : 's') + ' · out of rotation</span></div></div>';
+    const acc = l.seen ? Math.round(l.correct / l.seen * 100) + '% right' : 'not practised yet';
+    const seg = (k, t) => l[k] ? '<i style="flex:' + l[k] + ';background:' + LV_COL[k] + '" title="' + l[k] + ' ' + t + '"></i>' : '';
+    return '<div class="lv"><div class="lvHead"><b>' + (LVL_NAME[l.level] || 'Level ' + l.level) + '</b><span>' + l.count + (l.count === 1 ? ' word · ' : ' words · ') + acc + '</span></div>' +
+      '<div class="lvBar">' + seg('fresh', 'new') + seg('learning', 'learning') + seg('close', 'nearly known') + '</div>' +
+      '<div class="lvKey">' + (l.fresh ? '<span><i style="background:' + LV_COL.fresh + '"></i>' + l.fresh + ' new</span>' : '') + (l.learning ? '<span><i style="background:' + LV_COL.learning + '"></i>' + l.learning + ' learning</span>' : '') + (l.close ? '<span><i style="background:' + LV_COL.close + '"></i>' + l.close + ' nearly known</span>' : '') + '</div></div>';
+  };
+  $('levelProg').innerHTML = '<div class="box lvStats"><h3>By level</h3>' + lv.map(row).join('') + '<small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">Nearly known = 3+ right in a row. 5 in a row moves a word to Known.</small></div>';
 }
 function syncLabel(){
   const t = +localStorage.getItem('lastSync') || 0;
@@ -747,7 +784,7 @@ function renderCard(){
   setWord($('frontWord'), toEs ? c.en : c.es);
   setWord($('backWord'),  toEs ? c.es : c.en);
   $('backEx').textContent = c.ex || '';
-  $('impTag').textContent = 'Level ' + c.imp;
+  paintLevel(c.imp);
   $('knownBtn').textContent = 'I know this one, stop showing it';
   $('knownBtn').disabled = false;
   $('countLbl').textContent = (S.i + 1) + '/' + S.deck.length;
@@ -808,10 +845,21 @@ $('yesBtn').onclick = () => answer(true);
 $('noBtn').onclick  = () => answer(false);
 $('knownBtn').onclick = e => {
   e.stopPropagation();
-  const c = S.deck[S.i];
-  enqueue('markKnown', c.row, c.es);
+  setCardLevel(KNOWN);
   $('knownBtn').textContent = 'Marked as known ✓'; $('knownBtn').disabled = true;
 };
+const LVL_NAME = { 1:'Level 1 · core', 2:'Level 2 · useful', 3:'Level 3 · nice to know', 4:'Known' };
+function paintLevel(v){ $('lvlPick').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); }
+function setCardLevel(v, quiet){
+  const c = S.deck[S.i]; if (!c || c.imp === v) return;
+  const prev = c.imp;
+  c.imp = v; paintLevel(v);
+  enqueue('setLevel', c.row, c.es, v);
+  if (quiet) return;
+  UNDO = () => { setCardLevel(prev, true); hideToast(); UNDO = vocabUndo; if (v === KNOWN){ $('knownBtn').textContent = 'I know this one, stop showing it'; $('knownBtn').disabled = false; } };
+  showToast('Moved to ' + LVL_NAME[v]);
+}
+$('lvlPick').querySelectorAll('button').forEach(b => b.onclick = () => setCardLevel(+b.dataset.v));
 $('quitBtn').onclick = () => S.results.length ? finish() : show('setup');
 
 document.addEventListener('keydown', e => {
