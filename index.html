@@ -174,6 +174,16 @@
   .hookbox .ht{color:var(--ink);display:block}
   .hk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;color:var(--ink)}
   .hk i{flex:none;min-width:46px;text-align:center;color:#fff;font:700 13px/1.5 Inter;font-style:normal;border-radius:8px;padding:2px 8px}
+  .cxBox h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .cxHint{font:500 11.5px Inter;color:var(--muted);letter-spacing:0;text-transform:none;white-space:nowrap}
+  .cx{container-type:inline-size;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;margin:0 -2px}
+  table.cjx{border-collapse:collapse;font-size:14px;width:max-content}
+  table.cjx th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:4px 10px 6px 4px;white-space:nowrap}
+  table.cjx td{padding:6px 10px 6px 4px;border-top:1px solid var(--line);white-space:nowrap}
+  table.cjx .lab{position:sticky;left:0;z-index:1;background:var(--card);width:64px;min-width:64px;max-width:64px;color:var(--muted);font-size:12.5px;font-weight:400}
+  table.cjx .reg{width:calc((100cqw - 64px) / 3);min-width:calc((100cqw - 64px) / 3);box-sizing:border-box}
+  table.cjx .first{border-left:2px solid var(--line);padding-left:12px;scroll-snap-align:start;scroll-margin-left:64px}
+  table.cjx td b{color:#2F5D8A;font-weight:700;display:inline!important}table.cjx td b.irr{color:#D62828}
   .box.nt.wide{overflow-x:auto}.box.nt.wide table.cj{font-size:12.5px;min-width:340px}.box.nt.wide table.cj td:first-child{width:auto;font-weight:600}
   .trow.cheat{background:var(--ink);color:#fff;border-color:var(--ink)}.trow.cheat small{color:#C9CCD6}.trow.cheat .chev{color:#fff}
   table.cj{width:100%;border-collapse:collapse;font-size:14px}
@@ -1710,21 +1720,39 @@ function hookHTML(c, title, text, list){
 }
 const IRRV = ['ser','estar','ir','haber','tener','hacer','decir','poder','querer','saber','venir','poner','dar','ver'];
 const HABER_F = { presente:'he has ha hemos habéis han'.split(' '), indefinido:'hube hubiste hubo hubimos hubisteis hubieron'.split(' '), imperfecto:'había habías había habíamos habíais habían'.split(' '),
-  futuro:'habré habrás habrá habremos habréis habrán'.split(' '), 'subj-presente':'haya hayas haya hayamos hayáis hayan'.split(' '), part:'habido' };
+  futuro:'habré habrás habrá habremos habréis habrán'.split(' '), 'subj-presente':'haya hayas haya hayamos hayáis hayan'.split(' '), part:'habido',
+  condicional:'habría habrías habría habríamos habríais habrían'.split(' '), 'subj-imperfecto':'hubiera hubieras hubiera hubiéramos hubierais hubieran'.split(' '), imperativo:['–','–','–','–','–'] };
 const REGE = { presente:{ ar:'o as a amos áis an', er:'o es e emos éis en', ir:'o es e imos ís en' }, indefinido:{ ar:'é aste ó amos asteis aron', er:'í iste ió imos isteis ieron', ir:'í iste ió imos isteis ieron' },
-  imperfecto:{ ar:'aba abas aba ábamos abais aban', er:'ía ías ía íamos íais ían', ir:'ía ías ía íamos íais ían' }, 'subj-presente':{ ar:'e es e emos éis en', er:'a as a amos áis an', ir:'a as a amos áis an' } };
+  imperfecto:{ ar:'aba abas aba ábamos abais aban', er:'ía ías ía íamos íais ían', ir:'ía ías ía íamos íais ían' }, 'subj-presente':{ ar:'e es e emos éis en', er:'a as a amos áis an', ir:'a as a amos áis an' },
+  'subj-imperfecto':{ ar:'ara aras ara áramos arais aran', er:'iera ieras iera iéramos ierais ieran', ir:'iera ieras iera iéramos ierais ieran' },
+  imperativo:{ ar:'a e emos ad en', er:'e a amos ed an', ir:'e a amos id an' } };
 let IRRP = 0;
 function irrCell(inf, t, p){
   const v = CONJ.find(x => x.inf === inf), cls = inf.slice(-2), stem = inf.slice(0, -2);
   let form, reg, st = stem;
   if (t === 'part'){ form = inf === 'haber' ? HABER_F.part : v.f['perfecto'][0].split(' ')[1]; reg = stem + (cls === 'ar' ? 'ado' : 'ido'); }
-  else if (t === 'futuro'){ form = inf === 'haber' ? HABER_F.futuro[p] : v.f.futuro[p]; st = inf; reg = inf + 'é ás á emos éis án'.split(' ')[p]; }
-  else { form = inf === 'haber' ? HABER_F[t][p] : v.f[t][p]; reg = stem + REGE[t][cls].split(' ')[p]; }
-  return form === reg ? st + '|' + form.slice(st.length) + '|' : '{' + form + '}';
+  else if (t === 'futuro' || t === 'condicional'){ form = inf === 'haber' ? HABER_F[t][p] : v.f[t][p]; st = inf; reg = inf + (t === 'futuro' ? 'é ás á emos éis án' : 'ía ías ía íamos íais ían').split(' ')[p]; }
+  else { form = inf === 'haber' ? HABER_F[t][p] : inf === 'querer' && t === 'imperativo' ? 'quiere quiera queramos quered quieran'.split(' ')[p] : v.f[t] ? v.f[t][p] : '–'; reg = stem + REGE[t][cls].split(' ')[p]; }
+  if (form === '–') return '–';
+  if (form === reg) return st + '|' + form.slice(st.length) + '|';
+  const end = reg.slice(st.length);                       // irregular stem, regular ending: red stem + blue ending
+  if (end && form.endsWith(end) && form.length > end.length) return '{' + form.slice(0, -end.length) + '}|' + end + '|';
+  return '{' + form + '}';
 }
 function irrTable(){
   const T = ['presente','indefinido','imperfecto','futuro','subj-presente','part'];
   return table(['pres.','indef.','imperf.','fut.','subj.','part.'], IRRV.map(inf => T.map(t => irrCell(inf, t, IRRP))), IRRV);
+}
+const CHEAT_IRR = { 'Presente':'presente', 'Pretérito indefinido':'indefinido', 'Pretérito imperfecto':'imperfecto', 'Futuro':'futuro', 'Condicional':'condicional',
+  'Presente de subjuntivo':'subj-presente', 'Imperfecto de subjuntivo':'subj-imperfecto', 'Imperativo':'imperativo' };
+function cheatTable(b, t){
+  const labels = b.table.labels || PP, n = b.table.rows.length;
+  let x = '<table class="cjx"><tr><th class="lab"></th>' + b.table.cols.map(c => '<th class="reg">' + esc(c) + '</th>').join('') +
+    IRRV.map((v, k) => '<th' + (k ? '' : ' class="first"') + '>' + v + '</th>').join('') + '</tr>';
+  for (let i = 0; i < n; i++)
+    x += '<tr><td class="lab">' + labels[i] + '</td>' + b.table.rows[i].map(v => '<td class="reg">' + cell(v) + '</td>').join('') +
+      IRRV.map((v, k) => '<td' + (k ? '' : ' class="first"') + '>' + cell(irrCell(v, t, i)) + '</td>').join('') + '</tr>';
+  return '<div class="box nt cxBox"><h3>' + esc(b.h) + '<span class="cxHint">irregulars →</span></h3><div class="cx">' + x + '</table></div></div>';
 }
 function irrBox(){
   return '<div class="box nt wide"><h3>Irregular verbs to know by heart</h3><div class="chips small" id="irrP">' +
@@ -1742,6 +1770,7 @@ function openNote(id){
   if (NOTE_GEN[id]) h += progBox('note:' + id, c);
   t.blocks.forEach(b => {
     if (b.hook) h += hookHTML(c, 'Key idea', b.hook, b.list);
+    else if (b.table && id === 'chuleta' && CHEAT_IRR[b.h.split(' ·')[0]]) h += cheatTable(b, CHEAT_IRR[b.h.split(' ·')[0]]);
     else if (b.table) h += '<div class="box nt' + (b.wide ? ' wide' : '') + (b.table.cols.length >= 3 ? ' multi' : '') + '"><h3>' + esc(b.h) + '</h3>' + table(b.table.cols, b.table.rows, b.table.labels || PP) + '</div>';
     else if (b.sec) h += '<div class="sec">' + esc(b.sec) + '</div>';
     else if (b.irr) h += irrBox();
