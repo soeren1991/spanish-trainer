@@ -309,7 +309,7 @@ function getAll() {
   return readRows_().rows;
 }
 
-const API_FNS = { getAll: getAll, addWord: addWord, setLevel: setLevel, getSheetUrl: getSheetUrl, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
+const API_FNS = { getAll: getAll, addWord: addWord, updateWord: updateWord, setLevel: setLevel, getSheetUrl: getSheetUrl, recordResult: recordResult, undoResult: undoResult, markKnown: markKnown,
                   logRound: logRound, deleteRound: deleteRound, getProgress: getProgress };
 
 function doPost(e) {
@@ -352,6 +352,28 @@ function addWord(es, en, ex, imp) {
     vals[cols.imp - 1] = Number(imp) || 1; vals[cols.correct - 1] = 0;
     sh.getRange(row, 1, 1, vals.length).setValues([vals]);
     return { row: row };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
+// Edits a word from the app's search. Finds it by row, falling back to the original Spanish.
+function updateWord(row, origEs, es, en, ex, imp) {
+  es = String(es || '').trim(); en = String(en || '').trim();
+  if (!es || !en) throw new Error('Spanish and English are both needed');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = getSheet_();
+    const cols = getCols_(sh);
+    const r = locate_(sh, cols, row, String(origEs || '').trim());
+    if (!r) return { missing: true };
+    sh.getRange(r, cols.es).setValue(es);
+    sh.getRange(r, cols.en).setValue(en);
+    sh.getRange(r, cols.ex).setValue(String(ex || '').trim());
+    sh.getRange(r, cols.imp).setValue(Number(imp) || 1);
+    return { row: r };
   } finally {
     lock.releaseLock();
   }

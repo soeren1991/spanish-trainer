@@ -297,6 +297,31 @@
   a.gear{display:grid;text-decoration:none}a.gear[hidden]{display:none}
   .modal{position:fixed;inset:0;background:rgba(30,36,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex}
+  .modal.center{align-items:center;padding:16px}
+  .findBar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;margin:10px 0 4px}
+  .findBar span{color:var(--muted);display:grid}
+  .findBar input{flex:1;min-width:0;border:0!important;background:none!important;padding:10px 0!important;margin:0!important;font:400 16px Inter;outline:none;box-shadow:none!important}
+  .findBar .btn{width:auto;margin:0;padding:9px 16px;font-size:14px}
+  .orLine{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--muted);font-size:12.5px}
+  .orLine:before,.orLine:after{content:'';flex:1;height:1px;background:var(--line)}
+  .fdCount{color:var(--muted);font-size:12.5px;margin:8px 2px}
+  .fr{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+  .fr .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .fr b{font-weight:600;font-size:15.5px}.fr .en{color:var(--muted);font-size:14px}
+  .fr .lv{font:600 11px Inter;color:var(--muted);white-space:nowrap}
+  .fr.ed{cursor:default;border-color:var(--ink)}
+  .fr.ed label{margin-top:10px}
+  .fr .row2{display:flex;gap:8px;margin-top:12px}.fr .row2 .btn{margin:0}
+  .fr .chips{margin-top:8px}
+  .modal.center .sheet{border-radius:22px;max-height:86vh;padding-bottom:22px}
+  .sList{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+  .sRow{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;text-decoration:none}
+  .sRow[hidden]{display:none}
+  .sRow i{font-style:normal;width:36px;height:36px;border-radius:10px;background:#F3EDE3;display:grid;place-items:center;flex:none;color:var(--ink)}
+  .sRow b{display:block;font-weight:600;font-size:15px}.sRow small{color:var(--muted);font-size:13px}
+  .sRow .chev{margin-left:auto;color:var(--muted);font-size:20px}
+  .subHead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.subHead h2{margin:0}
+  .shBack{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
   .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
   .sheet h2{font:600 21px Fraunces,serif;margin:0 0 6px}
   .sheet label{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:12px}
@@ -359,7 +384,7 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Spanish Trainer</h1><small id="homeSub">¡Hola!</small></div>
-      <button class="x gear" id="homeGear" aria-label="Settings" style="display:none"></button>
+      <div class="hBtns"><button class="x gear cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="nav"></div>
     <div class="scroll" id="homeBody"></div>
@@ -370,10 +395,8 @@
       <div class="logo">ñ</div>
       <div><h1>Vocab</h1><small id="totalLbl">Loading your words…</small></div>
       <div class="hBtns">
-      <a class="x gear" id="sheetLink" target="_blank" rel="noopener" aria-label="Open the Google Sheet" title="Edit in Google Sheets" hidden><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E4E"/><rect x="7" y="9" width="10" height="9" rx="1" fill="#fff"/><path d="M7 12h10M7 15h10M11 9v9" stroke="#1E8E4E" stroke-width="1.2"/></svg></a>
-      <button class="x gear" id="progBtn" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
-      <button class="x gear add" id="addBtn" aria-label="Add a word"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="x gear" id="gearBtn" aria-label="Settings" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="x gear" id="progBtn" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1.3"/><rect x="10" y="7" width="4" height="13" rx="1.3"/><rect x="16" y="3" width="4" height="17" rx="1.3"/></svg></button>
+      <button class="x gear cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
     </div>
     <div class="nav"></div>
@@ -413,6 +436,7 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Tiempos verbales</h1><small>Rule, hook, examples, traps</small></div>
+      <div class="hBtns"><button class="x gear cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="nav"></div>
     <div class="scroll" id="tenseList"></div>
@@ -422,6 +446,7 @@
     <div class="brand">
       <div class="logo">ñ</div>
       <div><h1>Grammar</h1><small>Rules, explanations and practice</small></div>
+      <div class="hBtns"><button class="x gear cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="nav"></div>
     <div class="scroll" id="noteList"></div>
@@ -529,7 +554,7 @@
 </div>
 
 <div class="sync" id="sync"></div>
-<div class="modal" id="progModal">
+<div class="modal center" id="progModal">
   <div class="sheet wideSheet">
     <button class="shX" id="pgClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>Vocab progress</h2>
@@ -539,7 +564,9 @@
 <div class="modal" id="addModal">
   <div class="sheet">
     <button class="shX" id="awClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2>Add a word</h2>
+    <h2>Words</h2>
+    <form class="findBar" id="awFindF"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="awFind" type="search" placeholder="Find a word to edit" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="submit">Search</button></form>
+    <div class="orLine"><span>or add a new word</span></div>
     <label>Spanish<input id="awEs" placeholder="e.g. la nevera" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es"></label>
     <label>English<input id="awEn" placeholder="e.g. the fridge" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>Example sentence <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span><input id="awEx" placeholder="e.g. La leche está en la nevera." autocomplete="off" lang="es"></label>
@@ -549,21 +576,39 @@
     <button class="btn primary" id="awSave">Add word</button>
   </div>
 </div>
+<div class="modal center" id="findModal">
+  <div class="sheet">
+    <button class="shX" id="fdClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Your words</h2>
+    <div class="findBar"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="fdQ" type="search" placeholder="Spanish, English or example" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="fdCount" id="fdCount"></div>
+    <div id="fdList"></div>
+  </div>
+</div>
 <div class="modal" id="setModal">
   <div class="sheet">
     <button class="shX" id="cfgClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2>Settings</h2>
-    <p class="note">Google Sheet: in Apps Script, run <b>appSetupInfo</b> (or use the sheet menu 🇪🇸 Spanish Trainer › Offline app setup) and paste the two values. You only do this once per device.</p>
-    <label>Sheet link<input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <label>Key<input id="cfgKey" placeholder="paste the key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="cfgStatus" id="cfgStatus"></div>
-    <div class="remBox">
-      <div class="remRow"><div><b>Daily reminder</b><small id="remNote">Only on days you haven’t practised yet</small></div>
-        <label class="sw"><input type="checkbox" id="remOn"><span></span></label></div>
-      <div class="remRow" id="remTimeRow"><span>Remind me at</span><input type="time" id="remTime" value="16:00"></div>
+    <div id="cfgMain">
+      <h2>Settings</h2>
+      <div class="sList">
+        <a class="sRow" id="sheetLink" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#1E8E4E"/><rect x="7" y="9" width="10" height="9" rx="1" fill="#fff"/><path d="M7 12h10M7 15h10M11 9v9" stroke="#1E8E4E" stroke-width="1.2"/></svg></i><div><b>Edit words in Google Sheets</b><small>Opens your sheet</small></div><span class="chev">↗</span></a>
+        <button class="sRow" id="addBtn"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><div><b>Add or edit words</b><small>Add new words or search to edit them</small></div><span class="chev">›</span></button>
+        <button class="sRow" id="connBtn"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></i><div><b>Connection</b><small id="connSub">Google Sheet link and sync</small></div><span class="chev">›</span></button>
+      </div>
+      <div class="remBox">
+        <div class="remRow"><div><b>Daily reminder</b><small id="remNote">Only on days you haven’t practised yet</small></div>
+          <label class="sw"><input type="checkbox" id="remOn"><span></span></label></div>
+        <div class="remRow" id="remTimeRow"><span>Remind me at</span><input type="time" id="remTime" value="16:00"></div>
+      </div>
     </div>
-    <button class="btn primary" id="cfgSave">Save</button>
-    <button class="btn ghost" id="cfgSync">Sync now</button>
+    <div id="cfgConn" hidden>
+      <div class="subHead"><button class="shBack" id="cfgBack" aria-label="Back to settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Connection</h2></div>
+      <label>Sheet link<input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Key<input id="cfgKey" placeholder="paste the key" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="cfgStatus" id="cfgStatus"></div>
+      <button class="btn primary" id="cfgSave">Save</button>
+      <button class="btn ghost" id="cfgSync">Sync now</button>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="undoBtn">Undo</button></div>
@@ -638,6 +683,7 @@ const DEMO = {
   setLevel: (row, es, imp) => { const r = DEMO_ROWS.find(x => x.row === row); if (r) r.imp = +imp; return true; },
   getDeck: o => DEMO_ROWS.slice(0, o.count || 99).map(r => ({...r, dir: o.direction==='mix' ? (Math.random()<.5?'en-es':'es-en') : o.direction})),
   addWord: (es, en, ex, imp) => { DEMO_ROWS.push({ row: DEMO_ROWS.length + 2, es, en, ex, imp: +imp, correct:0, seen:0 }); return { row: DEMO_ROWS.length + 1 }; },
+  updateWord: (row, o, es, en, ex, imp) => { const r = DEMO_ROWS.find(x => x.row === row); if (!r) return { missing:true }; Object.assign(r, { es, en, ex, imp:+imp }); return { row }; },
   recordResult: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; },
   undoResult: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; },
   markKnown: () => { if (window.FAKE_OFFLINE) throw new Error('offline'); return true; }
@@ -763,7 +809,7 @@ async function drainQueue(){
 }
 async function syncAll(manual){
   if (MODE !== 'app' || SYNCING) return;
-  if (!cfg()){ openSettings(); return; }
+  if (!cfg()){ openSettings('conn'); return; }
   if (navigator.onLine === false){ loadSetup(); if (manual) setCfgStatus('You’re offline. Everything is saved on this phone and will sync later.'); return; }
   SYNCING = true; if (manual) setCfgStatus('Syncing…');
   try {
@@ -786,7 +832,15 @@ function paintSheetLink(u){
 if (MODE === 'app') paintSheetLink();
 if (MODE === 'gas') call('getSheetUrl').then(paintSheetLink).catch(() => {});
 function setCfgStatus(t, k){ $('cfgStatus').textContent = t; $('cfgStatus').style.color = k === 'good' ? 'var(--good)' : k === 'bad' ? 'var(--bad)' : 'var(--muted)'; }
-function openSettings(){ const c = cfg() || {}; $('cfgUrl').value = c.url || ''; $('cfgKey').value = c.key || ''; setCfgStatus(MODE === 'app' ? syncLabel() : ''); $('setModal').classList.add('on'); }
+function cfgView(v){
+  $('cfgMain').hidden = v !== 'main'; $('cfgConn').hidden = v !== 'conn';
+  if (v === 'conn'){ const c = cfg() || {}; $('cfgUrl').value = c.url || ''; $('cfgKey').value = c.key || ''; setCfgStatus(syncLabel()); }
+  else $('connSub').textContent = !cfg() ? 'Not connected yet' : syncLabel();
+}
+function openSettings(view){ cfgView(view === 'conn' ? 'conn' : 'main'); $('setModal').classList.add('on'); }
+$('connBtn').onclick = () => cfgView('conn');
+$('cfgBack').onclick = () => cfgView('main');
+if (MODE !== 'app'){ $('connBtn').hidden = true; document.querySelector('#setModal .remBox').hidden = true; }
 $('cfgClose').onclick = () => $('setModal').classList.remove('on');
 $('cfgSync').onclick = () => syncAll(true);
 $('cfgSave').onclick = () => {
@@ -3055,7 +3109,7 @@ function renderHome(){
   $('hCheat').onclick = () => { openNote('chuleta'); BACK = 'home'; };
   wireTerms();
 }
-if (MODE === 'app'){ $('homeGear').innerHTML = $('gearBtn').innerHTML; $('homeGear').style.display = 'grid'; $('homeGear').onclick = openSettings; }
+document.querySelectorAll('.cog').forEach(b => b.onclick = () => openSettings());
 renderHome();
 
 /* ---------- Daily reminder (Android app: local notifications, no server) ---------- */
@@ -3101,9 +3155,10 @@ const BACKNAV = MODE === 'app';
 function armBack(){ if (!BACKNAV) return; try { if (!history.state || history.state.st !== 'app') history.pushState({ st:'app' }, ''); } catch(e) {} }
 function onScreen(id){ return $(id) && $(id).classList.contains('on'); }
 function goBack(){
+  if ($('findModal').classList.contains('on')){ $('findModal').classList.remove('on'); return true; }
   if ($('progModal').classList.contains('on')){ $('progModal').classList.remove('on'); return true; }
   if ($('addModal').classList.contains('on')){ $('addModal').classList.remove('on'); return true; }
-  if ($('setModal').classList.contains('on')){ $('setModal').classList.remove('on'); return true; }
+  if ($('setModal').classList.contains('on')){ if (!$('cfgConn').hidden){ cfgView('main'); return true; } $('setModal').classList.remove('on'); return true; }
   if (onScreen('practice')){ $('quitBtn').click(); return true; }
   if (onScreen('drill')){ $('dQuit').click(); return true; }
   if (onScreen('done')){ $('againBtn').click(); return true; }
@@ -3126,14 +3181,14 @@ if (BACKNAV){
   };
   const _open = openSettings;
   openSettings = function(){ _open(); armBack(); };
-  ['gearBtn','homeGear'].forEach(id => { if ($(id)) $(id).onclick = () => openSettings(); });
+  document.querySelectorAll('.cog').forEach(b => b.onclick = () => openSettings());
   $('cfgClose').onclick = () => { $('setModal').classList.remove('on'); if (onScreen('home') && history.state && history.state.st === 'app') { try { history.back(); } catch(e) {} } };
 }
 
 /* ---------- Add a word ---------- */
 let AW_IMP = 1;
 function openAdd(){ ['awEs','awEn','awEx'].forEach(id => $(id).value = ''); $('awStatus').textContent = ''; $('addModal').classList.add('on'); setTimeout(() => $('awEs').focus(), 50); if (typeof armBack === 'function') armBack(); }
-$('addBtn').onclick = openAdd;
+$('addBtn').onclick = () => { $('setModal').classList.remove('on'); openAdd(); };
 $('awClose').onclick = () => $('addModal').classList.remove('on');
 $('awImp').querySelectorAll('button').forEach(b => b.onclick = () => { AW_IMP = +b.dataset.v; $('awImp').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 function awStatus(t, k){ $('awStatus').textContent = t; $('awStatus').style.color = k === 'good' ? 'var(--good)' : k === 'bad' ? 'var(--bad)' : 'var(--muted)'; }
@@ -3152,6 +3207,57 @@ function saveWord(){
 }
 $('awSave').onclick = saveWord;
 ['awEs','awEn','awEx'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (id === 'awEs') $('awEn').focus(); else saveWord(); } }));
+
+/* ---------- Search and edit words ---------- */
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const LVN = { 1:'Level 1', 2:'Level 2', 3:'Level 3', 4:'Known' };
+let FD = { rows:[], open:null };
+function allWords(){
+  if (MODE === 'app') return Promise.resolve(VOC);
+  if (MODE === 'demo') return Promise.resolve(DEMO_ROWS);
+  return call('getAll');
+}
+function openFind(q){
+  $('fdQ').value = q || ''; $('fdList').innerHTML = ''; $('fdCount').textContent = 'Loading…';
+  $('findModal').classList.add('on'); if (typeof armBack === 'function') armBack();
+  allWords().then(rows => { FD.rows = rows || []; FD.open = null; renderFind(); }).catch(e => { $('fdCount').textContent = '✕ ' + (e.message || e); });
+}
+function renderFind(){
+  const q = fold($('fdQ').value.trim()), MAX = 60;
+  const hits = FD.rows.map((r, i) => [r, i]).filter(([r]) => !q || fold(r.es).includes(q) || fold(r.en).includes(q) || fold(r.ex).includes(q));
+  hits.sort((a, b) => (fold(a[0].es).startsWith(q) ? 0 : 1) - (fold(b[0].es).startsWith(q) ? 0 : 1) || fold(a[0].es).localeCompare(fold(b[0].es)));
+  $('fdCount').textContent = !hits.length ? 'No words match.' : hits.length > MAX ? 'Showing ' + MAX + ' of ' + hits.length + '. Type more to narrow it down.' : hits.length + (hits.length === 1 ? ' word' : ' words');
+  $('fdList').innerHTML = hits.slice(0, MAX).map(([r, i]) => FD.open === i ? editRow(r, i) :
+    '<div class="fr" data-i="' + i + '"><div class="top"><b>' + esc(r.es) + '</b><span class="lv">' + (LVN[r.imp] || 'Level ' + r.imp) + '</span></div><div class="en">' + esc(r.en) + '</div></div>').join('');
+  $('fdList').querySelectorAll('.fr:not(.ed)').forEach(d => d.onclick = () => { FD.open = +d.dataset.i; renderFind(); });
+  const ed = $('fdList').querySelector('.fr.ed'); if (!ed) return;
+  ed.querySelectorAll('.chips button').forEach(b => b.onclick = () => ed.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)));
+  ed.querySelector('.fdCancel').onclick = () => { FD.open = null; renderFind(); };
+  ed.querySelector('.fdSave').onclick = () => saveEdit(+ed.dataset.i, ed);
+}
+function editRow(r, i){
+  return '<div class="fr ed" data-i="' + i + '">' +
+    '<label>Spanish<input class="eEs" value="' + esc(r.es) + '" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es"></label>' +
+    '<label>English<input class="eEn" value="' + esc(r.en) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+    '<label>Example sentence<input class="eEx" value="' + esc(r.ex || '') + '" autocomplete="off" lang="es"></label>' +
+    '<div class="chips small">' + [1, 2, 3, 4].map(v => '<button class="chip' + (+r.imp === v ? ' on' : '') + '" data-v="' + v + '">' + LVN[v] + '</button>').join('') + '</div>' +
+    '<div class="cfgStatus fdSt"></div><div class="row2"><button class="btn ghost fdCancel">Cancel</button><button class="btn primary fdSave">Save</button></div></div>';
+}
+function saveEdit(i, ed){
+  const r = FD.rows[i], st = ed.querySelector('.fdSt');
+  const es = ed.querySelector('.eEs').value.trim(), en = ed.querySelector('.eEn').value.trim(), ex = ed.querySelector('.eEx').value.trim();
+  const imp = +(ed.querySelector('.chips .on') || {}).dataset.v || r.imp;
+  if (!es || !en){ st.textContent = 'Add both the Spanish and the English.'; st.style.color = 'var(--bad)'; return; }
+  if (fold(es) !== fold(r.es) && FD.rows.some((x, k) => k !== i && fold(x.es) === fold(es))){ st.textContent = '“' + es + '” is already in your list.'; st.style.color = 'var(--bad)'; return; }
+  const orig = r.es, apply = () => { Object.assign(r, { es, en, ex, imp }); FD.open = null; renderFind(); loadSetup(); $('fdCount').innerHTML = '<span style="color:var(--good)">✓ Saved “' + esc(es) + '”</span>'; };
+  if (MODE === 'app'){ apply(); saveVoc(); enqueue('updateWord', r.row, orig, es, en, ex, imp); }
+  else { st.textContent = 'Saving…'; st.style.color = 'var(--muted)';
+    call('updateWord', r.row, orig, es, en, ex, imp).then(res => { if (res && res.missing){ st.textContent = 'Couldn’t find that row in the sheet any more.'; st.style.color = 'var(--bad)'; } else apply(); })
+      .catch(e => { st.textContent = '✕ ' + (e.message || e); st.style.color = 'var(--bad)'; }); }
+}
+$('awFindF').onsubmit = e => { e.preventDefault(); openFind($('awFind').value.trim()); };
+$('fdQ').addEventListener('input', () => { FD.open = null; renderFind(); });
+$('fdClose').onclick = () => $('findModal').classList.remove('on');
 
 let BACK = 'tenses';
 renderTenseList();
