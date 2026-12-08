@@ -175,6 +175,8 @@
   .hk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;color:var(--ink)}
   .hk i{flex:none;min-width:46px;text-align:center;color:#fff;font:700 13px/1.5 Inter;font-style:normal;border-radius:8px;padding:2px 8px}
   .cxBox h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .linkBtn{border:0;background:none;color:var(--accent);font:600 12px Inter;padding:0;cursor:pointer}
+  #updMsg{margin-top:4px}
   .verLine{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   .cxNote{margin:-2px 0 8px;font-size:13px;color:var(--muted)}
   .cxHint{font:500 11.5px Inter;color:var(--muted);letter-spacing:0;text-transform:none;white-space:nowrap}
@@ -624,7 +626,20 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
+// Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
+// plugin from the bridge's list of methods and call them through nativePromise.
+function nativePlugin(name){
+  try {
+    const cap = window.Capacitor, hd = cap && cap.nativePromise && (cap.PluginHeaders || []).find(x => x.name === name);
+    if (!hd) return null;
+    const o = {};
+    hd.methods.forEach(m => { o[m.name] = (opts) => cap.nativePromise(name, m.name, opts || {}); });
+    return o;
+  } catch(e) { return null; }
+}
+const PLUG = {};
+const plugin = name => (name in PLUG) ? PLUG[name] : (PLUG[name] = nativePlugin(name));
 const MODE = HAS_GAS ? 'gas' : (location.protocol === 'file:' || /[?&]demo/.test(location.search)) ? 'demo' : 'app';
 function cfg(){ try { return JSON.parse(localStorage.getItem('apiCfg') || 'null'); } catch(e) { return null; } }
 let VOC = [];
@@ -857,7 +872,7 @@ $('cfgSave').onclick = () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key){ setCfgStatus('Paste both the sheet link (https://script.google.com/…) and the key.', 'bad'); return; }
   localStorage.setItem('apiCfg', JSON.stringify({ url, key })); setCfgStatus('✓ Saved', 'good'); syncAll();
 };
-function hideStatusBar(){ try { const sb = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar; if (sb){ sb.setOverlaysWebView({ overlay: true }).catch(() => {}); sb.hide().catch(() => {}); } } catch(e) {} }
+function hideStatusBar(){ try { const sb = plugin('StatusBar'); if (sb){ sb.setOverlaysWebView({ overlay: true }).catch(() => {}); sb.hide().catch(() => {}); } } catch(e) {} }
 hideStatusBar();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) hideStatusBar(); });
 if (MODE === 'app'){
@@ -3126,31 +3141,39 @@ renderHome();
    The APK checks the website for a newer version, downloads it and switches to it.
    Same storage as before, so nothing needs re-entering. Only native changes need a new APK. */
 const UPDATE_BASE = 'https://soeren1991.github.io/spanish-trainer/update/';
-const UPD = () => { try { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorUpdater; } catch(e) { return null; } };
+const UPD = () => plugin('CapacitorUpdater');
 const vnum = v => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
 let UPD_BUSY = false;
-async function checkUpdate(){
-  const U = UPD(); if (!U || UPD_BUSY || !navigator.onLine) return;
+let UPD_MSG = '';
+function updStatus(t){ UPD_MSG = t; const el = $('updMsg'); if (el) el.textContent = t; }
+async function checkUpdate(manual){
+  const U = UPD();
+  if (!U){ if (manual) updStatus('Updates only work in the Android app.'); return; }
+  if (UPD_BUSY) return;
   UPD_BUSY = true;
   try {
+    if (manual) updStatus('Checking…');
     const r = await fetch(UPDATE_BASE + 'version.json?t=' + Date.now(), { cache:'no-store' });
     const v = (await r.json()).version;
-    if (vnum(v) <= vnum(APP_VERSION)) return;
+    if (vnum(v) <= vnum(APP_VERSION)){ if (manual) updStatus('✓ Up to date'); return; }
+    updStatus('Downloading ' + v + '…');
     const b = await U.download({ url: UPDATE_BASE + 'www.zip?v=' + encodeURIComponent(v), version: v + '-' + Date.now() });
-    const busy = ['practice','drill','done','ddone'].some(id => $(id) && $(id).classList.contains('on'));
-    if (busy) await U.next({ id: b.id });          // switch next time the app opens
-    else await U.set({ id: b.id });                // switch now (reloads the app)
-  } catch(e) { /* offline or no update: try again next time */ }
+    const busy = ['practice','drill','done'].some(id => $(id) && $(id).classList.contains('on'));
+    if (busy){ await U.next({ id: b.id }); updStatus(v + ' is ready. It switches next time you open the app.'); }
+    else { updStatus('Installing ' + v + '…'); await U.set({ id: b.id }); }   // reloads into the new version
+  } catch(e) { updStatus(manual ? '✕ ' + ((e && (e.message || e.errorMessage)) || e) : ''); }
   finally { UPD_BUSY = false; }
 }
 (function initUpdater(){
-  $('verLine').textContent = 'Version ' + APP_VERSION + (UPD() ? ' · updates itself' : '');
-  const U = UPD(); if (!U) return;
+  const U = UPD();
+  $('verLine').innerHTML = 'Version ' + APP_VERSION + (U ? ' · <button class="linkBtn" id="updBtn">Check for updates</button><div id="updMsg"></div>' : '');
+  if (!U) return;
+  $('updBtn').onclick = () => checkUpdate(true);
   U.notifyAppReady().catch(() => {});             // confirms this version started fine (else it rolls back)
   setTimeout(checkUpdate, 2500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 1500); });
 })();
-const LN = () => { try { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications; } catch(e) { return null; } };
+const LN = () => plugin('LocalNotifications');
 function remCfg(){ try { return Object.assign({ on:true, time:'16:00' }, JSON.parse(localStorage.getItem('reminder') || '{}')); } catch(e) { return { on:true, time:'16:00' }; } }
 function practisedToday(){ const d = dayNum(); return PLOG.some(r => dayNum(new Date(r.t)) === d); }
 let remBusy = false;
