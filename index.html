@@ -626,7 +626,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v14';
+const APP_VERSION = 'v15';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3211,7 +3211,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sche
 /* ---------- Android back gesture: step back through the app instead of closing it ----------
    One spare history entry is kept while you're away from Home. Swiping back uses it up, we go back one
    level and re-arm it. On Home it isn't re-armed, so the next swipe leaves the app as usual. */
-const BACKNAV = MODE === 'app';
+// Android back gesture: with the native App plugin we get the gesture directly; otherwise fall back to browser history
+const APPP = MODE === 'app' ? plugin('App') : null;
+const BACKNAV = MODE === 'app' && !APPP;
+if (APPP && window.Capacitor && Capacitor.addListener){
+  try { Capacitor.addListener('App', 'backButton', () => { if (!goBack()) APPP.exitApp().catch(() => {}); }); } catch(e) {}
+}
 function armBack(){ if (!BACKNAV) return; try { if (!history.state || history.state.st !== 'app') history.pushState({ st:'app' }, ''); } catch(e) {} }
 function onScreen(id){ return $(id) && $(id).classList.contains('on'); }
 function goBack(){

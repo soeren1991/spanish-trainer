@@ -39,7 +39,7 @@ jobs:
           cp index.html manifest.webmanifest icon-*.png build/www/
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @capacitor/local-notifications@6 @capgo/capacitor-updater@6
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @capacitor/local-notifications@6 @capgo/capacitor-updater@6 @capacitor/app@6
           npx cap init "Spanish Trainer" com.soeren1991.spanishtrainer --web-dir www
           node -e "const f='capacitor.config.json';const c=require('./'+f);c.backgroundColor='#F6F1E9';c.android=Object.assign({},c.android,{backgroundColor:'#F6F1E9'});c.plugins={StatusBar:{overlaysWebView:true,backgroundColor:'#00000000'},LocalNotifications:{smallIcon:'ic_stat_icon',iconColor:'#C4532F'},CapacitorUpdater:{autoUpdate:false,statsUrl:'',autoDeletePrevious:true,appReadyTimeout:15000}};require('fs').writeFileSync(f,JSON.stringify(c,null,2))" 2>/dev/null || true
           ls capacitor.config.* && cat capacitor.config.json 2>/dev/null || true
