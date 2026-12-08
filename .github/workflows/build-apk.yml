@@ -51,6 +51,7 @@ jobs:
           # The updater pulls androidx.work 2.10 (needs SDK 35); Capacitor 6 compiles against 34, so pin 2.9.1
           printf '\nallprojects {\n  configurations.all {\n    resolutionStrategy.force "androidx.work:work-runtime:2.9.1"\n  }\n}\n' >> android/build.gradle
           tail -6 android/build.gradle
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle && grep minSdk android/variables.gradle
           # Notifications: permissions (Android 13+) and a white status-bar icon
           sed -i 's|</manifest>|    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n</manifest>|' android/app/src/main/AndroidManifest.xml
           grep -c POST_NOTIFICATIONS android/app/src/main/AndroidManifest.xml
