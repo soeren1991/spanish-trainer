@@ -256,6 +256,11 @@
   #card.sw-yes .face,#dCard.sw-yes{box-shadow:0 0 0 3px var(--good),var(--shadow)}
   #card.sw-no .face,#dCard.sw-no{box-shadow:0 0 0 3px var(--accent),var(--shadow)}
   .nt table.cj td b.irr{color:var(--bad)}
+  b.irr{display:inline!important}
+  table.cj td b.irr{color:#D62828}
+  table.cj td, table.cjx td{white-space:nowrap}
+  .box:has(table.cj){overflow-x:auto}
+  @media (max-width:400px){ table.cj td{font-size:14px;padding-left:2px;padding-right:6px} }
   #tBody.cheat .nt table.cj td b{color:#2F5D8A}
   #tBody.cheat .nt table.cj td b.irr{color:#D62828;font-weight:700}
   .box.nt.wide table.cj td,.box.nt.wide table.cj th{padding:6px 3px}
@@ -619,7 +624,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 const MODE = HAS_GAS ? 'gas' : (location.protocol === 'file:' || /[?&]demo/.test(location.search)) ? 'demo' : 'app';
 function cfg(){ try { return JSON.parse(localStorage.getItem('apiCfg') || 'null'); } catch(e) { return null; } }
 let VOC = [];
