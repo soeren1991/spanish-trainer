@@ -175,6 +175,8 @@
   .hk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;color:var(--ink)}
   .hk i{flex:none;min-width:46px;text-align:center;color:#fff;font:700 13px/1.5 Inter;font-style:normal;border-radius:8px;padding:2px 8px}
   .cxBox h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .verLine{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+  .cxNote{margin:-2px 0 8px;font-size:13px;color:var(--muted)}
   .cxHint{font:500 11.5px Inter;color:var(--muted);letter-spacing:0;text-transform:none;white-space:nowrap}
   .cx{container-type:inline-size;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;margin:0 -2px}
   table.cjx{border-collapse:collapse;font-size:14px;width:max-content}
@@ -600,6 +602,7 @@
           <label class="sw"><input type="checkbox" id="remOn"><span></span></label></div>
         <div class="remRow" id="remTimeRow"><span>Remind me at</span><input type="time" id="remTime" value="16:00"></div>
       </div>
+      <div class="verLine" id="verLine"></div>
     </div>
     <div id="cfgConn" hidden>
       <div class="subHead"><button class="shBack" id="cfgBack" aria-label="Back to settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Connection</h2></div>
@@ -616,6 +619,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const APP_VERSION = 'v12';
 const MODE = HAS_GAS ? 'gas' : (location.protocol === 'file:' || /[?&]demo/.test(location.search)) ? 'demo' : 'app';
 function cfg(){ try { return JSON.parse(localStorage.getItem('apiCfg') || 'null'); } catch(e) { return null; } }
 let VOC = [];
@@ -1108,9 +1112,9 @@ const TENSES = [
 
  { id:'subj-imperfecto', group:'Subjuntivo', color:'#6B4C9A', name:'Imperfecto de subjuntivo', en:'that I spoke · if I were',
    use:['Si + imperfecto subj. + condicional','A WEIRDO trigger in the past: Quería que vinieras','Como si… (as if)','Polite: Quisiera…'],
-   hook:'Take ellos in the indefinido, drop -ron and add -ra. Irregulars come free: tuvieron → tuviera, dijeron → dijera, fueron → fuera.',
+   hook:'-ar: the whole infinitive + -a, -as, -a, -amos, -ais, -an (hablar → hablara). -er and -ir: slip in an i (comer → comiera). -ir verbs take exactly the -er endings (vivir → viviera). Nosotros adds an accent. Irregulars: ellos indefinido, drop -ron, add -ra (tuvieron → tuviera).',
    cols:['hablar','comer','vivir'],
-   rows:[['habla|ra','comie|ra','vivie|ra'],['habla|ras','comie|ras','vivie|ras'],['habla|ra','comie|ra','vivie|ra'],['hablá|ramos','comié|ramos','vivié|ramos'],['habla|rais','comie|rais','vivie|rais'],['habla|ran','comie|ran','vivie|ran']],
+   rows:[['hablar|a','com{i}er|a','viv{i}er|a'],['hablar|as','com{i}er|as','viv{i}er|as'],['hablar|a','com{i}er|a','viv{i}er|a'],['habl{á}r|amos','com{ié}r|amos','viv{ié}r|amos'],['hablar|ais','com{i}er|ais','viv{i}er|ais'],['hablar|an','com{i}er|an','viv{i}er|an']],
    irrNote:'From ellos indefinido:',
    irr:['estuvieron → estuviera','tuvieron → tuviera','hubieron → hubiera','pudieron → pudiera','pusieron → pusiera','quisieron → quisiera','supieron → supiera','vinieron → viniera','hicieron → hiciera','dijeron → dijera','fueron → fuera (ser & ir)'],
    ex:[['Si tuviera más tiempo, estudiaría más.','If I had more time, I’d study more.'],['Me pidió que le ayudara.','She asked me to help her.']],
@@ -1806,7 +1810,7 @@ function cheatTable(b, t){
   for (let i = 0; i < n; i++)
     x += '<tr><td class="lab">' + labels[i] + '</td>' + b.table.rows[i].map(v => '<td class="reg">' + cell(v) + '</td>').join('') +
       IRRV.map((v, k) => '<td' + (k ? '' : ' class="first"') + '>' + cell(irrCell(v, t, i)) + '</td>').join('') + '</tr>';
-  return '<div class="box nt cxBox"><h3>' + esc(b.h) + '<span class="cxHint">irregulars →</span></h3><div class="cx">' + x + '</table></div></div>';
+  return '<div class="box nt cxBox"><h3>' + esc(b.h) + '<span class="cxHint">irregulars →</span></h3>' + (b.table.note ? '<p class="cxNote">' + esc(b.table.note) + '</p>' : '') + '<div class="cx">' + x + '</table></div></div>';
 }
 function irrBox(){
   return '<div class="box nt wide"><h3>Irregular verbs to know by heart</h3><div class="chips small" id="irrP">' +
@@ -2847,7 +2851,7 @@ attachSwipe($('dCard'), $('dCard'), () => $('drill').classList.contains('on') &&
 /* ---------- v4: cheat sheet, había/hubiera, new grammar pages ---------- */
 // Tense cheat sheet (opened from the top of the Tenses list)
 NOTES.push({ id:'chuleta', group:'hidden', color:'#1E2433', name:'Tenses cheat sheet', en:'Every tense on one page',
- blocks:[{"hook": "Same three verbs everywhere: hablar (-ar), comer (-er), vivir (-ir). The stem is plain, the ending is blue, anything irregular is red."}, {"sec": "Indicativo"}, {"h": "Presente", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|o|", "com|o|", "viv|o|"], ["habl|as|", "com|es|", "viv|es|"], ["habl|a|", "com|e|", "viv|e|"], ["habl|amos|", "com|emos|", "viv|imos|"], ["habl|áis|", "com|éis|", "viv|ís|"], ["habl|an|", "com|en|", "viv|en|"]]}}, {"h": "Pretérito indefinido", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|é|", "com|í|", "viv|í|"], ["habl|aste|", "com|iste|", "viv|iste|"], ["habl|ó|", "com|ió|", "viv|ió|"], ["habl|amos|", "com|imos|", "viv|imos|"], ["habl|asteis|", "com|isteis|", "viv|isteis|"], ["habl|aron|", "com|ieron|", "viv|ieron|"]]}}, {"h": "Pretérito imperfecto", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|aba|", "com|ía|", "viv|ía|"], ["habl|abas|", "com|ías|", "viv|ías|"], ["habl|aba|", "com|ía|", "viv|ía|"], ["habl|ábamos|", "com|íamos|", "viv|íamos|"], ["habl|abais|", "com|íais|", "viv|íais|"], ["habl|aban|", "com|ían|", "viv|ían|"]]}}, {"h": "Futuro · whole infinitive + ending", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["hablar|é|", "comer|é|", "vivir|é|"], ["hablar|ás|", "comer|ás|", "vivir|ás|"], ["hablar|á|", "comer|á|", "vivir|á|"], ["hablar|emos|", "comer|emos|", "vivir|emos|"], ["hablar|éis|", "comer|éis|", "vivir|éis|"], ["hablar|án|", "comer|án|", "vivir|án|"]]}}, {"h": "Condicional · whole infinitive + ending", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["hablar|ía|", "comer|ía|", "vivir|ía|"], ["hablar|ías|", "comer|ías|", "vivir|ías|"], ["hablar|ía|", "comer|ía|", "vivir|ía|"], ["hablar|íamos|", "comer|íamos|", "vivir|íamos|"], ["hablar|íais|", "comer|íais|", "vivir|íais|"], ["hablar|ían|", "comer|ían|", "vivir|ían|"]]}}, {"sec": "Subjuntivo & imperativo"}, {"h": "Presente de subjuntivo · yo form − o + the “opposite” vowel", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|e|", "com|a|", "viv|a|"], ["habl|es|", "com|as|", "viv|as|"], ["habl|e|", "com|a|", "viv|a|"], ["habl|emos|", "com|amos|", "viv|amos|"], ["habl|éis|", "com|áis|", "viv|áis|"], ["habl|en|", "com|an|", "viv|an|"]]}}, {"h": "Imperfecto de subjuntivo · ellos indefinido − ron + ra (or ‑se)", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|ara|", "com|iera|", "viv|iera|"], ["habl|aras|", "com|ieras|", "viv|ieras|"], ["habl|ara|", "com|iera|", "viv|iera|"], ["habl|áramos|", "com|iéramos|", "viv|iéramos|"], ["habl|arais|", "com|ierais|", "viv|ierais|"], ["habl|aran|", "com|ieran|", "viv|ieran|"]]}}, {"h": "Imperativo · positive", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|a|", "com|e|", "viv|e|"], ["habl|e|", "com|a|", "viv|a|"], ["habl|emos|", "com|amos|", "viv|amos|"], ["habl|ad|", "com|ed|", "viv|id|"], ["habl|en|", "com|an|", "viv|an|"]], "labels": ["tú", "usted", "nosotros", "vosotros", "ustedes"]}}, {"h": "Imperativo · negative", "ul": ["Always no + presente de subjuntivo: no hables · no comas · no vivas", "usted / ustedes: no hable, no hablen · vosotros: no habléis"]}, {"sec": "Compound tenses"}, {"h": "haber + hablado / comido / vivido", "table": {"cols": ["perfecto", "pluscuamp.", "futuro perf."], "rows": [["|he|", "|había|", "|habré|"], ["|has|", "|habías|", "|habrás|"], ["|ha|", "|había|", "|habrá|"], ["|hemos|", "|habíamos|", "|habremos|"], ["|habéis|", "|habíais|", "|habréis|"], ["|han|", "|habían|", "|habrán|"]]}}, {"h": "haber + hablado / comido / vivido (2)", "table": {"cols": ["cond. comp.", "subj. perf.", "subj. pluscuamp."], "rows": [["|habría|", "|haya|", "|hubiera|"], ["|habrías|", "|hayas|", "|hubieras|"], ["|habría|", "|haya|", "|hubiera|"], ["|habríamos|", "|hayamos|", "|hubiéramos|"], ["|habríais|", "|hayáis|", "|hubierais|"], ["|habrían|", "|hayan|", "|hubieran|"]]}},{sec:'Stems & irregular verbs'},{h:'Stems that change', table:{labels:['Futuro & condicional','Indefinido','Stem changers','Irregular yo','Participles'], cols:['stems'], rows:[
+ blocks:[{"hook": "Same three verbs everywhere: hablar (-ar), comer (-er), vivir (-ir). The stem is plain, the ending is blue, anything irregular is red."}, {"sec": "Indicativo"}, {"h": "Presente", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|o|", "com|o|", "viv|o|"], ["habl|as|", "com|es|", "viv|es|"], ["habl|a|", "com|e|", "viv|e|"], ["habl|amos|", "com|emos|", "viv|imos|"], ["habl|áis|", "com|éis|", "viv|ís|"], ["habl|an|", "com|en|", "viv|en|"]]}}, {"h": "Pretérito indefinido", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|é|", "com|í|", "viv|í|"], ["habl|aste|", "com|iste|", "viv|iste|"], ["habl|ó|", "com|ió|", "viv|ió|"], ["habl|amos|", "com|imos|", "viv|imos|"], ["habl|asteis|", "com|isteis|", "viv|isteis|"], ["habl|aron|", "com|ieron|", "viv|ieron|"]]}}, {"h": "Pretérito imperfecto", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|aba|", "com|ía|", "viv|ía|"], ["habl|abas|", "com|ías|", "viv|ías|"], ["habl|aba|", "com|ía|", "viv|ía|"], ["habl|ábamos|", "com|íamos|", "viv|íamos|"], ["habl|abais|", "com|íais|", "viv|íais|"], ["habl|aban|", "com|ían|", "viv|ían|"]]}}, {"h": "Futuro · whole infinitive + ending", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["hablar|é|", "comer|é|", "vivir|é|"], ["hablar|ás|", "comer|ás|", "vivir|ás|"], ["hablar|á|", "comer|á|", "vivir|á|"], ["hablar|emos|", "comer|emos|", "vivir|emos|"], ["hablar|éis|", "comer|éis|", "vivir|éis|"], ["hablar|án|", "comer|án|", "vivir|án|"]]}}, {"h": "Condicional · whole infinitive + ending", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["hablar|ía|", "comer|ía|", "vivir|ía|"], ["hablar|ías|", "comer|ías|", "vivir|ías|"], ["hablar|ía|", "comer|ía|", "vivir|ía|"], ["hablar|íamos|", "comer|íamos|", "vivir|íamos|"], ["hablar|íais|", "comer|íais|", "vivir|íais|"], ["hablar|ían|", "comer|ían|", "vivir|ían|"]]}}, {"sec": "Subjuntivo & imperativo"}, {"h": "Presente de subjuntivo · yo form − o + the “opposite” vowel", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|e|", "com|a|", "viv|a|"], ["habl|es|", "com|as|", "viv|as|"], ["habl|e|", "com|a|", "viv|a|"], ["habl|emos|", "com|amos|", "viv|amos|"], ["habl|éis|", "com|áis|", "viv|áis|"], ["habl|en|", "com|an|", "viv|an|"]]}}, {"h": "Imperfecto de subjuntivo", "table": {"note": "Infinitive + ending. Red i: comer and vivir slip it in. vivir takes exactly the same endings as comer. Nosotros adds an accent.", "cols": ["hablar", "comer", "vivir"], "rows": [["hablar|a|", "com{i}er|a|", "viv{i}er|a|"], ["hablar|as|", "com{i}er|as|", "viv{i}er|as|"], ["hablar|a|", "com{i}er|a|", "viv{i}er|a|"], ["habl{á}r|amos|", "com{ié}r|amos|", "viv{ié}r|amos|"], ["hablar|ais|", "com{i}er|ais|", "viv{i}er|ais|"], ["hablar|an|", "com{i}er|an|", "viv{i}er|an|"]]}}, {"h": "Imperativo · positive", "table": {"cols": ["hablar", "comer", "vivir"], "rows": [["habl|a|", "com|e|", "viv|e|"], ["habl|e|", "com|a|", "viv|a|"], ["habl|emos|", "com|amos|", "viv|amos|"], ["habl|ad|", "com|ed|", "viv|id|"], ["habl|en|", "com|an|", "viv|an|"]], "labels": ["tú", "usted", "nosotros", "vosotros", "ustedes"]}}, {"h": "Imperativo · negative", "ul": ["Always no + presente de subjuntivo: no hables · no comas · no vivas", "usted / ustedes: no hable, no hablen · vosotros: no habléis"]}, {"sec": "Compound tenses"}, {"h": "haber + hablado / comido / vivido", "table": {"cols": ["perfecto", "pluscuamp.", "futuro perf."], "rows": [["|he|", "|había|", "|habré|"], ["|has|", "|habías|", "|habrás|"], ["|ha|", "|había|", "|habrá|"], ["|hemos|", "|habíamos|", "|habremos|"], ["|habéis|", "|habíais|", "|habréis|"], ["|han|", "|habían|", "|habrán|"]]}}, {"h": "haber + hablado / comido / vivido (2)", "table": {"cols": ["cond. comp.", "subj. perf.", "subj. pluscuamp."], "rows": [["|habría|", "|haya|", "|hubiera|"], ["|habrías|", "|hayas|", "|hubieras|"], ["|habría|", "|haya|", "|hubiera|"], ["|habríamos|", "|hayamos|", "|hubiéramos|"], ["|habríais|", "|hayáis|", "|hubierais|"], ["|habrían|", "|hayan|", "|hubieran|"]]}},{sec:'Stems & irregular verbs'},{h:'Stems that change', table:{labels:['Futuro & condicional','Indefinido','Stem changers','Irregular yo','Participles'], cols:['stems'], rows:[
     ['dir-, har-, habr-, podr-, sabr-, querr-, pondr-, tendr-, vendr-, saldr-, cabr-, valdr-'],
     ['estuv-, tuv-, hub-, pud-, pus-, sup-, quis-, vin-, hic- (hizo), dij-, traj-, conduj- + e, iste, o, imos, isteis, ieron (j-stems: ‑eron)'],
     ['e→ie quiero · o→ue puedo · e→i pido · u→ue juego (not nosotros / vosotros)'],
@@ -3113,6 +3117,34 @@ document.querySelectorAll('.cog').forEach(b => b.onclick = () => openSettings())
 renderHome();
 
 /* ---------- Daily reminder (Android app: local notifications, no server) ---------- */
+/* ---------- Self-update for the Android app ----------
+   The APK checks the website for a newer version, downloads it and switches to it.
+   Same storage as before, so nothing needs re-entering. Only native changes need a new APK. */
+const UPDATE_BASE = 'https://soeren1991.github.io/spanish-trainer/update/';
+const UPD = () => { try { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorUpdater; } catch(e) { return null; } };
+const vnum = v => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
+let UPD_BUSY = false;
+async function checkUpdate(){
+  const U = UPD(); if (!U || UPD_BUSY || !navigator.onLine) return;
+  UPD_BUSY = true;
+  try {
+    const r = await fetch(UPDATE_BASE + 'version.json?t=' + Date.now(), { cache:'no-store' });
+    const v = (await r.json()).version;
+    if (vnum(v) <= vnum(APP_VERSION)) return;
+    const b = await U.download({ url: UPDATE_BASE + 'www.zip?v=' + encodeURIComponent(v), version: v + '-' + Date.now() });
+    const busy = ['practice','drill','done','ddone'].some(id => $(id) && $(id).classList.contains('on'));
+    if (busy) await U.next({ id: b.id });          // switch next time the app opens
+    else await U.set({ id: b.id });                // switch now (reloads the app)
+  } catch(e) { /* offline or no update: try again next time */ }
+  finally { UPD_BUSY = false; }
+}
+(function initUpdater(){
+  $('verLine').textContent = 'Version ' + APP_VERSION + (UPD() ? ' · updates itself' : '');
+  const U = UPD(); if (!U) return;
+  U.notifyAppReady().catch(() => {});             // confirms this version started fine (else it rolls back)
+  setTimeout(checkUpdate, 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 1500); });
+})();
 const LN = () => { try { return window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications; } catch(e) { return null; } };
 function remCfg(){ try { return Object.assign({ on:true, time:'16:00' }, JSON.parse(localStorage.getItem('reminder') || '{}')); } catch(e) { return { on:true, time:'16:00' }; } }
 function practisedToday(){ const d = dayNum(); return PLOG.some(r => dayNum(new Date(r.t)) === d); }
