@@ -626,7 +626,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v16';
+const APP_VERSION = 'v17';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3154,10 +3154,10 @@ async function checkUpdate(manual){
   try {
     if (manual) updStatus('Checking…');
     const r = await fetch(UPDATE_BASE + 'version.json?t=' + Date.now(), { cache:'no-store' });
-    const v = (await r.json()).version;
+    const info = await r.json(), v = info.version;
     if (vnum(v) <= vnum(APP_VERSION)){ if (manual) updStatus('✓ Up to date'); return; }
     updStatus('Downloading ' + v + '…');
-    const b = await U.download({ url: UPDATE_BASE + 'www.zip?v=' + encodeURIComponent(v), version: v + '-' + Date.now() });
+    const b = await U.download({ url: UPDATE_BASE + 'www.zip?v=' + encodeURIComponent(v), version: v + '-' + Date.now(), checksum: info.checksum || '' });
     const busy = ['practice','drill','done'].some(id => $(id) && $(id).classList.contains('on'));
     if (busy){ await U.next({ id: b.id }); updStatus(v + ' is ready. It switches next time you open the app.'); }
     else { updStatus('Installing ' + v + '…'); await U.set({ id: b.id }); }   // reloads into the new version
