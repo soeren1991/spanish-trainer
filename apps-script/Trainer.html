@@ -173,7 +173,7 @@
   .hookbox b:before{content:'💡';font-size:14px;letter-spacing:0}
   .hookbox .ht{color:var(--ink);display:block}
   .hk{display:flex;gap:10px;align-items:flex-start;margin-top:9px;color:var(--ink)}
-  .hk i{flex:none;min-width:46px;text-align:center;color:#fff;font:700 13px/1.5 Inter;font-style:normal;border-radius:8px;padding:2px 8px}
+  .hk i{flex:none;min-width:46px;text-align:center;color:#fff;font:700 13px/1.5 Inter;font-style:normal;border-radius:8px;padding:2px 8px;min-width:64px;text-align:center;box-sizing:border-box}
   .cxBox h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .linkBtn{border:0;background:none;color:var(--accent);font:600 12px Inter;padding:0;cursor:pointer}
   #updMsg{margin-top:4px}
@@ -626,7 +626,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v15';
+const APP_VERSION = 'v16';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -1794,7 +1794,7 @@ const NOTES = [
 ];
 function hookHTML(c, title, text, list){
   return '<div class="hookbox" style="background:' + c + '12;color:' + c + '"><b>' + title + '</b><span class="ht">' + esc(text) + '</span>' +
-    (list || []).map(([k, v]) => '<div class="hk"><i style="background:' + c + '">' + esc(k) + '</i><span>' + esc(v) + '</span></div>').join('') + '</div>';
+    (list || []).map(([k, v, kc]) => '<div class="hk"><i style="background:' + (kc || c) + '">' + esc(k) + '</i><span>' + esc(v) + '</span></div>').join('') + '</div>';
 }
 const IRRV = ['ser','estar','ir','haber','tener','hacer','decir','poder','querer','saber','venir','poner','dar','ver'];
 const HABER_F = { presente:'he has ha hemos habéis han'.split(' '), indefinido:'hube hubiste hubo hubimos hubisteis hubieron'.split(' '), imperfecto:'había habías había habíamos habíais habían'.split(' '),
@@ -2927,7 +2927,7 @@ NOTES.push(
 (function(){
   const pre = NOTES.find(n => n.id === 'preposiciones'); pre.blocks[0] = { hook:'There is a logic for most of them. Learn the picture, then the exceptions.', list:[['a','towards, or starting something'],['de','from, about, away from, stopping'],['en','inside, in your head, staying in'],['con','together with'],['por','because of, through, for the sake of']] };
   const pp = NOTES.find(n => n.id === 'por-para'); pp.blocks[0] = { hook:'Two directions:', list:[['para','looks forward → destination, goal, purpose, deadline, who it’s for'],['por','looks back or through ← cause, route, exchange, duration, means']] };
-  const bb = NOTES.find(n => n.id === 'bien-bueno'); bb.blocks[0] = { hook:'Ask: am I describing a thing, or how something is done?', list:[['bueno','a thing or person · adjective, agrees (buena, buenos)'],['bien','how something is done or how someone is · never changes']] };
+  const bb = NOTES.find(n => n.id === 'bien-bueno'); bb.blocks[0] = { hook:'Ask: am I describing a thing, or how something is done?', list:[['bueno','a thing or person · adjective, agrees (buena, buenos)'],['buen','bueno shortens before a singular masculine noun · un buen día','#D62828'],['bien','how something is done or how someone is · never changes']] };
 })();
 
 /* ---------- generators ---------- */
