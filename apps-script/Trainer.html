@@ -260,7 +260,8 @@
   .nt table.cj td b.irr{color:var(--bad)}
   b.irr{display:inline!important}
   table.cj td b.irr{color:#D62828}
-  table.cj td, table.cjx td{white-space:nowrap}
+  .nw{white-space:nowrap}
+  table.cjx td{white-space:nowrap}
   .box:has(table.cj){overflow-x:auto}
   @media (max-width:400px){ table.cj td{font-size:14px;padding-left:2px;padding-right:6px} }
   #tBody.cheat .nt table.cj td b{color:#2F5D8A}
@@ -626,7 +627,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v17';
+const APP_VERSION = 'v18';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -1213,7 +1214,10 @@ TENSES.push(
 const ORDER = ['pret-vs-imp','fut-vs-cond','presente','perfecto','indefinido','imperfecto','pluscuamperfecto','futuro','futuro-perfecto','condicional','cond-compuesto','subj-presente','subj-perfecto','subj-imperfecto','subj-plusc','imperativo','construcciones','raros'];
 TENSES.sort((a,b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-function cell(v){ return String(v).split('|').map((x,i) => i % 2 ? '<b>' + esc(x) + '</b>' : esc(x)).join('').replace(/\{([^}]*)\}/g, '<b class="irr">$1</b>'); }
+function cell(v){
+  const s = String(v), h = s.split('|').map((x,i) => i % 2 ? '<b>' + esc(x) + '</b>' : esc(x)).join('').replace(/\{([^}]*)\}/g, '<b class="irr">$1</b>');
+  return /[|{]/.test(s) ? '<span class="nw">' + h + '</span>' : h;      // coloured verb forms never break across lines
+}
 function table(cols, rows, labels){
   return '<table class="cj"><tr><th></th>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>' +
     rows.map((r,i) => '<tr><td>' + (labels || P)[i] + '</td>' + r.map(v => '<td>' + cell(v) + '</td>').join('') + '</tr>').join('') + '</table>';
@@ -2922,6 +2926,44 @@ NOTES.push(
    {h:'Watch out', watch:[['un grande problema','un gran problema'],['el primero día','el primer día'],['una buena idea / una idea buena','Both fine. Feminine buena never shortens.','ok']]}
   ]}
 );
+
+// Negatives: ningún, nada, nadie, nunca, tampoco, ni
+NOTES.push(
+ { id:'negativos', group:'Sentence building', color:'#7A3E9D', name:'Ningún, nada, nadie, nunca…', en:'negatives, and when not to use ningún',
+  blocks:[
+   {hook:'Spanish says no twice. Put no before the verb and the negative word after it, or put the negative word first and drop the no.', list:[['no … nada','No sé nada. · No viene nadie.'],['nadie …','word first, no “no”: Nadie lo sabe.'],['ningún','only for things you count, before a singular masculine noun, like buen','#D62828']]},
+   {h:'The pairs', table:{labels:['something','someone','ever / always','also','some, any','either … or'], cols:['positive','negative'], rows:[['algo','nada · nothing'],['alguien','nadie · nobody'],['alguna vez · siempre','nunca · never'],['también','tampoco · neither'],['algún / alguna','ningún / ninguna · not one'],['o … o','ni … ni · neither … nor']]}},
+   {h:'Two word orders', ul:['No + verb + negative word: No viene nadie. · No como nunca carne.','Negative word first, no “no”: Nadie viene. · Nunca como carne.','Stack as many as you like: No le dije nada a nadie.','ni … ni: No bebo ni café ni té.']},
+   {h:'When not to use ningún', ul:['Uncountable nouns (information, money, time, water): just no + noun. No tengo información. · No tengo tiempo. · No hay agua.','Plurals: no + plural noun. No tengo hermanos. · No hay sillas.','ningún / ninguna = “not a single one”, for things you count: No hay ningún problema. · No queda ninguna mesa libre.','With an uncountable noun, ninguna is emphatic (“none whatsoever”). It isn’t wrong, but it isn’t the everyday way.','Want emphasis? Use nada de: No tengo nada de tiempo. = no time at all.']},
+   {h:'Ningún, ninguna, ninguno', ul:['ningún before a masculine singular noun: ningún problema','ninguna before a feminine noun: ninguna duda','On its own, as “none”: ninguno / ninguna: ¿Cuál quieres? —Ninguno.','Almost never plural: ningunos / ningunas only for plural-only nouns (ningunas gafas).']},
+   {h:'In questions and answers', ul:['¿Tienes alguna pregunta? —No, ninguna.','¿Has estado alguna vez en Sevilla? —No, nunca.','¿Quieres algo? —No, nada.','¿Hay alguien? —No, nadie.','No me gusta. —A mí tampoco.']},
+   {h:'Watch out', watch:[['No tengo ninguna información.','No tengo información. (ninguna only for strong emphasis)'],['No tengo ningunos hermanos.','No tengo hermanos.'],['No hay ninguno problema.','No hay ningún problema.'],['Sé nada.','No sé nada.'],['Nadie no viene.','Nadie viene. · No viene nadie.'],['Yo también no.','Yo tampoco.']]}
+  ]}
+);
+const NEG_UNC = [['información','any information','I don’t have any information.'],['tiempo','any time','I don’t have any time.'],['dinero','any money','I don’t have any money.'],['paciencia','any patience','I don’t have any patience.'],['experiencia','any experience','I don’t have any experience.'],['suerte','any luck','I don’t have any luck.'],['cobertura','any signal','I don’t have any signal.'],['batería','any battery','I don’t have any battery left.']];
+const NEG_PL = [['hermanos','any siblings','I don’t have any siblings.'],['hijos','any children','I don’t have any children.'],['mascotas','any pets','I don’t have any pets.'],['planes','any plans','I don’t have any plans.'],['preguntas','any questions','I don’t have any questions.'],['deudas','any debts','I don’t have any debts.']];
+const NEG_CNT = [['mesa','f','table'],['asiento','m','seat'],['habitación','f','room'],['sitio','m','spot'],['plaza','f','space'],['taxi','m','taxi'],['bici','f','bike'],['cajero','m','cash machine']];
+function genNeg(){
+  const T = [
+   () => { const [n, hint, en] = rnd(NEG_UNC); return ['No tengo ___.', hint, n, en, 'Uncountable noun: just no + noun. “ninguna ' + n + '” would sound emphatic, not everyday.']; },
+   () => { const [n, hint, en] = rnd(NEG_PL); return ['No tengo ___.', hint, n, en, 'Plural: just no + noun. No ningunos.']; },
+   () => { const [n, g, e] = rnd(NEG_CNT); return ['No queda ___ ' + n + ' libre.', 'not a single', g === 'm' ? 'ningún' : 'ninguna', 'There isn’t a single free ' + e + ' left.', 'Countable singular: ' + (g === 'm' ? 'ningún before a masculine noun.' : 'ninguna before a feminine noun.')]; },
+   () => rnd([['No hay ___ problema.', 'no', 'ningún', 'No problem at all.', 'ninguno → ningún before a masculine noun, like buen.'],['No tengo ___ duda.', 'no', 'ninguna', 'I have no doubt.', 'ninguna before a feminine noun.'],['No hay ___ razón para preocuparse.', 'no', 'ninguna', 'There’s no reason to worry.', 'ninguna before a feminine noun.']]),
+   () => { const [v, e] = rnd([['veo','I can’t see'],['oigo','I can’t hear'],['entiendo','I don’t understand'],['sé','I don’t know'],['necesito','I don’t need'],['he comido','I haven’t eaten']]); return ['No ' + v + ' ___.', 'anything', 'nada', e + ' anything.', 'No + verb + nada: Spanish says no twice.']; },
+   () => rnd([['No conozco a ___ aquí.', 'anyone', 'nadie', 'I don’t know anyone here.', 'No + verb + nadie.'],['No he visto a ___.', 'anyone', 'nadie', 'I haven’t seen anyone.', 'No + verb + nadie.'],['No se lo he dicho a ___.', 'anyone', 'nadie', 'I haven’t told anyone.', 'No + verb + nadie.'],['No ha llamado ___.', 'anyone', 'nadie', 'Nobody has called.', 'No + verb + nadie.'],['Aquí no viene ___ los lunes.', 'anyone', 'nadie', 'Nobody comes here on Mondays.', 'No + verb + nadie.']]),
+   () => { const [v, e] = rnd([['me llama','calls me'],['lo sabe','knows'],['quiere ir','wants to go'],['ha venido','has come'],['me entiende','understands me']]); return ['___ ' + v + '.', 'nobody', 'Nadie', 'Nobody ' + e + '.', 'Negative word first: no “no”.']; },
+   () => rnd([['___ como carne.', 'never', 'Nunca', 'I never eat meat.', 'Negative word first: no “no”.'],['___ llego tarde.', 'never', 'Nunca', 'I’m never late.', 'Negative word first: no “no”.'],['___ veo la tele.', 'never', 'Nunca', 'I never watch TV.', 'Negative word first: no “no”.'],['___ bebo café por la noche.', 'never', 'Nunca', 'I never drink coffee at night.', 'Negative word first: no “no”.'],['___ he estado en Japón.', 'never', 'Nunca', 'I’ve never been to Japan.', 'Negative word first: no “no”.']]),
+   () => rnd([['No voy ___ al gimnasio los lunes.', 'ever', 'nunca', 'I never go to the gym on Mondays.', 'No + verb + nunca.'],['No salgo ___ entre semana.', 'ever', 'nunca', 'I never go out on weekdays.', 'No + verb + nunca.'],['No cocino ___.', 'ever', 'nunca', 'I never cook.', 'No + verb + nunca.'],['No uso ___ el coche.', 'ever', 'nunca', 'I never use the car.', 'No + verb + nunca.']]),
+   () => rnd([['—No me gusta. —A mí ___.', 'neither', 'tampoco', 'I don’t like it. Neither do I.', 'Agreeing with a negative: tampoco, never también no.'],['—Yo no voy. —Yo ___.', 'neither', 'tampoco', 'I’m not going. Me neither.', 'tampoco, not también.'],['—Me encanta. —A mí ___.', 'too', 'también', 'I love it. Me too.', 'Agreeing with a positive: también.']]),
+   () => { const [a, b, e] = rnd([['café','té','coffee or tea'],['carne','pescado','meat or fish'],['Netflix','HBO','Netflix or HBO'],['Facebook','Instagram','Facebook or Instagram']]); return ['No tengo ni ' + a + ' ___ ' + b + '.', 'nor', 'ni', 'I have neither ' + e.replace(' or ', ' nor ') + '.', 'ni … ni = neither … nor.']; },
+   () => rnd([['¿Tienes alguna pregunta? —No, ___.', 'none', 'ninguna', 'Any questions? No, none.', 'Answering alguna: ninguna on its own.'],['¿Cuál prefieres? —___. Son feos los dos.', 'neither', 'Ninguno', 'Which do you prefer? Neither. They’re both ugly.', 'ninguno on its own = none / neither.'],['¿Quieres algo? —No, ___, gracias.', 'nothing', 'nada', 'Do you want anything? No, nothing, thanks.', 'algo → nada.'],['¿Hay alguien? —No, no hay ___.', 'anyone', 'nadie', 'Is anyone there? No, there’s no one.', 'alguien → nadie.']]),
+   () => rnd([['Hay ___ en la puerta.', 'someone', 'alguien', 'There’s someone at the door.', 'Positive: alguien.'],['¿Tienes ___ libro de Borges?', 'any', 'algún', 'Do you have any books by Borges?', 'Question: algún before a masculine noun.'],['¿Has estado ___ en Sevilla?', 'ever', 'alguna vez', 'Have you ever been to Seville?', '“ever” in a question: alguna vez.'],['Quiero comer ___ dulce.', 'something', 'algo', 'I want to eat something sweet.', 'Positive: algo.']]),
+   () => rnd([['No tengo ___ de tiempo.', 'at all', 'nada', 'I have no time at all.', 'Emphasis with uncountables: nada de + noun.'],['No tengo ___ de hambre.', 'at all', 'nada', 'I’m not hungry at all.', 'nada de + noun = not at all.']])
+  ];
+  const [s, h, a, en, why] = rnd(T)();
+  return { e:[s, h, a, why, [], en] };
+}
+NOTE_GEN['negativos'] = genNeg;
 
 // Nicer key ideas: structured list for prepositions and por / para
 (function(){
