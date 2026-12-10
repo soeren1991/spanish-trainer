@@ -654,7 +654,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -790,7 +790,7 @@ setInterval(flush, 15000);
 const $ = id => document.getElementById(id);
 const S = { count:10, levels:[1], dir:'en-es', setup:null, deck:[], i:0, results:[], flipped:false };
 
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (!['practice','drill','done','drillDone'].includes(id) && typeof hideToast === 'function') hideToast(); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); if (id === 'setup' && S.setup && MODE !== 'gas') loadSetup(); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (!['practice','drill','done','drillDone'].includes(id) && typeof hideToast === 'function') hideToast(); if (typeof syncBadge === 'function') syncBadge(); if (typeof refreshCharts === 'function') requestAnimationFrame(refreshCharts); if (id === 'setup'){ S.count = 10; document.querySelectorAll('#countChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.v === 10)); if (S.setup && MODE !== 'gas') loadSetup(); } }
 function fail(e){ const el=$('err'); el.textContent = (e && e.message) || String(e); el.style.display='block'; }
 
 /* ---------- Setup ---------- */
@@ -1262,6 +1262,7 @@ function renderTenseList(){
   $('cheatBtn').onclick = () => { openNote('chuleta'); BACK = 'tenses'; };
 }
 function openTense(id){
+  PR.n = 10;                                   // every page starts at 10
   const t = TENSES.find(x => x.id === id), c = t.color;
   $('tName').textContent = t.name; $('tEn').textContent = t.en;
   let h = practiseBox(id);
@@ -1665,7 +1666,7 @@ const FRAMES = {
  'imperativo':[{s:'**Por favor,** ___ {c}.'},{s:'**¡**___ {c} **ahora mismo!**'}]
 };
 const COMPARE = { 'pret-vs-imp':['indefinido','imperfecto'], 'fut-vs-cond':['futuro','condicional'] };
-const PR = { n:20, type:'all' };
+const PR = { n:10, type:'all' };
 
 function verbsFor(t){ return CONJ.filter(v => v.f[t] && COMP[v.inf] && (t !== 'imperativo' || !NO_IMP.includes(v.inf))); }
 function genItem(t, v, p, fr){
@@ -1873,6 +1874,7 @@ function bindIrr(){
   $('irrP').querySelectorAll('button').forEach(b => b.onclick = () => { IRRP = +b.dataset.p; $('irrP').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('irrT').innerHTML = irrTable(); });
 }
 function openNote(id){
+  PR.n = 10;
   const t = NOTES.find(x => x.id === id), c = t.color;
   $('tName').textContent = t.name; $('tEn').textContent = t.en;
   let h = noteBox(id);
@@ -3626,6 +3628,7 @@ function vbTable(cols, rows, labels){
     labels.map((l, i) => '<tr><td class="lab">' + l + '</td>' + rows.map(col => '<td>' + col[i] + '</td>').join('') + '</tr>').join('') + '</table></div>';
 }
 function openVerb(raw, from){
+  if (from) PR.n = 10;                         // not when coming back from its own practice round
   const V = vbData(raw), { inf, refl, d, r } = V;
   if (from) VBACK = from;
   const pr = i => refl ? VB_PRON[i] + ' ' : '';
