@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v21';
+const APP_VERSION = 'v22';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -686,7 +686,7 @@ function apiCall(fn, args){
   const ctl = 'AbortController' in window ? new AbortController() : null;
   const t = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
   return fetch(c.url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ key:c.key, fn, args }), redirect:'follow', signal: ctl && ctl.signal })
-    .then(r => r.json()).then(j => { if (t) clearTimeout(t); if (!j.ok) throw new Error(j.error || 'Sheet error'); return j.data; })
+    .then(r => r.json()).then(j => { if (t) clearTimeout(t); if (!j.ok){ const e = new Error(j.error || 'Sheet error'); e.server = true; throw e; } return j.data; })
     .catch(e => { if (t) clearTimeout(t); throw e; });
 }
 // Vocab logic that runs on the phone, from the cached copy of your sheet
@@ -766,6 +766,10 @@ function dequeue(id){
   Q.splice(i, 1); qSave(); syncBadge();
   return true;
 }
+// A change the sheet itself refuses (not a connection problem) is set aside, so it can't block everything after it
+const isRefusal = e => e && e.server && !/wrong key/i.test(e.message || '');
+let QBAD = (() => { try { return JSON.parse(localStorage.getItem('qBad') || '[]'); } catch(e) { return []; } })();
+function parkOp(op, e){ QBAD.push({ op, error: String(e.message || e), t: Date.now() }); try { localStorage.setItem('qBad', JSON.stringify(QBAD)); } catch(x) {} Q.shift(); qSave(); }
 function flush(){
   syncBadge();
   if (qBusy || !Q.length) return;
@@ -773,7 +777,7 @@ function flush(){
   const op = Q[0];
   call(op.fn, ...op.args)
     .then(() => { Q.shift(); qSave(); qBusy = false; if (!Q.length && BADGE_FLASH.startsWith('Back online')) flashBadge('✓ All synced', 2500); flush(); })
-    .catch(() => { qBusy = false; syncBadge(); }); // stay queued, retry later
+    .catch(e => { qBusy = false; if (MODE === 'app' && isRefusal(e)){ parkOp(op, e); flush(); } else syncBadge(); }); // connection trouble: stay queued, retry later
 }
 // Sync status: silent normally. Shows only when offline, and briefly when the connection comes back.
 // Never shown during exercises (the undo bar lives there) or on the Vocab home (its subtitle shows it).
@@ -861,7 +865,7 @@ async function drainQueue(){
     qBusy = true;
     const op = Q[0];
     try { await call(op.fn, ...op.args); Q.shift(); qSave(); qBusy = false; }
-    catch(e){ qBusy = false; syncBadge(); return false; }
+    catch(e){ qBusy = false; if (isRefusal(e)){ parkOp(op, e); continue; } syncBadge(); throw e; }
   }
   syncBadge(); return true;
 }
@@ -872,14 +876,16 @@ async function syncAll(manual){
   SYNCING = true; if (manual) setCfgStatus('Syncing…');
   try {
     const hadPending = pendingCount();
-    if (!(await drainQueue())) throw new Error('Couldn’t reach your sheet');
+    if (manual && QBAD.length){ Q.unshift(...QBAD.map(b => b.op)); QBAD = []; try { localStorage.setItem('qBad', '[]'); } catch(x) {} qSave(); }   // try set-aside changes again
+    try { await drainQueue(); }
+    catch(e){ throw new Error(e.server ? 'Your sheet said: ' + e.message : 'Couldn’t reach your sheet (' + (e.name === 'AbortError' ? 'timed out' : e.message || 'no connection') + ')'); }
     if (hadPending && !manual) flashBadge('✓ Back online · ' + hadPending + ' answer' + (hadPending === 1 ? '' : 's') + ' synced', 3000);
     const rows = await apiCall('getAll', []);
     if (Array.isArray(rows)){ VOC = rows; saveVoc(); }
     apiCall('getSheetUrl', []).then(u => { if (u){ try { localStorage.setItem('sheetUrl', u); } catch(e) {} paintSheetLink(); } }).catch(() => {});
     localStorage.setItem('lastSync', Date.now());
     syncProgress();
-    if (manual) setCfgStatus('✓ Synced ' + VOC.length + ' words.', 'good');
+    if (manual) setCfgStatus(QBAD.length ? '✓ Synced ' + VOC.length + ' words, but your sheet refused ' + QBAD.length + ' change' + (QBAD.length === 1 ? '' : 's') + ': “' + QBAD[QBAD.length - 1].error + '”. Paste the latest Code.gs into Apps Script and deploy a new version, then tap Sync now.' : '✓ Synced ' + VOC.length + ' words.', QBAD.length ? 'bad' : 'good');
   } catch(e){ if (manual) setCfgStatus('✕ ' + (e.message || e), 'bad'); }
   SYNCING = false; loadSetup();
 }
