@@ -96,6 +96,12 @@
   .wideSheet{max-width:720px}
   .wideSheet .progbox{background:none;border:0;padding:0;margin:8px 0 0;box-shadow:none}
   .term{margin-bottom:14px}
+  .tStack .front{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .tStack .front.tin{animation:tin .22s ease}
+  @keyframes tin{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+  .tDots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+  .tDots i{width:7px;height:7px;border-radius:50%;background:#DDD3C4}.tDots i.on{background:var(--accent);width:18px;border-radius:4px}
+  @media (hover:hover){ .tDots{display:none} }
   .tHead{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;font:600 11.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .tHead button{border:0;background:none;color:var(--accent);font:600 13px Inter;letter-spacing:0;text-transform:none;cursor:pointer;padding:4px 0}
   .tStack{position:relative;padding-left:46px}
@@ -654,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v21';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3167,10 +3173,33 @@ function termStackHTML(){
   const cards = [0, 1, 2].map(termCard), f = cards[TSEL], others = [0, 1, 2].filter(o => o !== TSEL);
   return '<div class="term"><div class="tHead"><span>🇪🇸 Term of the day</span><button id="tAll">All ' + JERGA.length + ' ›</button></div><div class="tStack">' +
     others.map((o, k) => '<button class="tc tb ' + (k === 0 ? 'b1' : 'b2') + '" data-off="' + o + '" aria-label="Show ' + cards[o].when + '"><span>' + cards[o].short + '</span></button>').join('') +
-    '<div class="tc front"><div class="tw"><span>' + f.when + '</span>' + (f.t[4] ? '<span class="rude">rude</span>' : '') + '</div><h4>' + esc(f.t[0]) + '</h4><div class="tm">' + esc(f.t[1]) + '</div><div class="tx">' + esc(f.t[2]) + '</div><div class="tt">' + esc(f.t[3]) + '</div></div></div></div>';
+    '<div class="tc front"><div class="tw"><span>' + f.when + '</span>' + (f.t[4] ? '<span class="rude">rude</span>' : '') + '</div><h4>' + esc(f.t[0]) + '</h4><div class="tm">' + esc(f.t[1]) + '</div><div class="tx">' + esc(f.t[2]) + '</div><div class="tt">' + esc(f.t[3]) + '</div></div></div>' +
+    '<div class="tDots">' + [2, 1, 0].map(o => '<i' + (o === TSEL ? ' class="on"' : '') + '></i>').join('') + '</div></div>';
 }
 function wireTerms(){
   document.querySelectorAll('.tStack .tb').forEach(b => b.onclick = () => { TSEL = +b.dataset.off; renderHome(); });
+  // swipe the front card: right = the day before (the card behind it), left = back towards today
+  const card = document.querySelector('.tStack .front'); if (!card) return;
+  let x0 = null, y0 = 0, dx = 0, lock = null;
+  card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; dx = 0; lock = null; card.style.transition = 'none'; });
+  card.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    dx = e.clientX - x0; const dy = e.clientY - y0;
+    if (lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (lock !== 'x') return;
+    const edge = (dx > 0 && TSEL === 2) || (dx < 0 && TSEL === 0);           // nothing further that way: resist
+    card.style.transform = 'translateX(' + (edge ? dx / 4 : dx) + 'px) rotate(' + (edge ? 0 : dx / 40) + 'deg)';
+  });
+  const end = () => {
+    if (x0 === null) return; x0 = null;
+    const next = dx > 60 ? TSEL + 1 : dx < -60 ? TSEL - 1 : TSEL;
+    card.style.transition = 'transform .2s ease';
+    if (lock === 'x' && next !== TSEL && next >= 0 && next <= 2){
+      card.style.transform = 'translateX(' + (dx > 0 ? 420 : -420) + 'px) rotate(' + (dx > 0 ? 10 : -10) + 'deg)';
+      setTimeout(() => { TSEL = next; renderHome(); const f = document.querySelector('.tStack .front'); if (f){ f.classList.add('tin'); } }, 170);
+    } else card.style.transform = '';
+  };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
   $('tAll').onclick = () => openTerms(termFor(dayNum() - TSEL));
 }
 let SPOT_OPEN = null; // the day you reopened a finished spotlight
