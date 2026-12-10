@@ -177,6 +177,24 @@
   .cxBox h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .linkBtn{border:0;background:none;color:var(--accent);font:600 12px Inter;padding:0;cursor:pointer}
   #updMsg{margin-top:4px}
+  .vbSearch{position:relative;margin:0 0 14px}.vbSearch .findBar{margin:0}
+  .vbSug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(30,36,51,.12);overflow:hidden}
+  .vbSug button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+  .vbSug button:first-child{border-top:0}.vbSug button b{font-weight:600}.vbSug button span{color:var(--muted);font-size:13.5px;text-align:right}
+  .vbNone{padding:12px 14px;color:var(--muted);font-size:14px}
+  table.vbt{border-collapse:collapse;font-size:15px;width:max-content;min-width:100%}
+  table.vbt th{text-align:left;font-weight:600;font-size:13px;padding:2px 14px 8px 4px;white-space:nowrap;vertical-align:bottom}
+  table.vbt th small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  table.vbt td{padding:7px 14px 7px 4px;border-top:1px solid var(--line);white-space:nowrap}
+  table.vbt .lab{position:sticky;left:0;z-index:1;background:var(--card);color:var(--muted);font-size:13px;padding-right:10px}
+  b.vr{color:#D62828;font-weight:700}
+  .vbParts{display:flex;gap:28px;flex-wrap:wrap}.vbParts small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}.vbParts b{font-weight:500;font-size:18px}
+  .vbH{display:flex;justify-content:space-between;align-items:baseline}
+  @media (min-width:700px){ .vbMore{display:none} }
+  .vbKey{margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .vbWarn{background:#FFF4DE;border-color:#F0D9A8;font-size:14px}
+  #vBody .box h3{margin-bottom:10px}
+  @media (min-width:1024px){ #verb.on{width:100%;max-width:900px;margin:0 auto} #vBody{columns:1} }
   .verLine{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   .cxNote{margin:-2px 0 8px;font-size:13px;color:var(--muted)}
   .cxHint{font:500 11.5px Inter;color:var(--muted);letter-spacing:0;text-transform:none;white-space:nowrap}
@@ -449,6 +467,7 @@
       <div class="hBtns"><button class="x gear cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
     <div class="nav"></div>
+    <div class="vbSearch"><div class="findBar"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input id="vbQ" type="search" placeholder="Look up a verb: caer, pedir, irse…" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es"></div><div class="vbSug" id="vbSug" hidden></div></div>
     <div class="scroll" id="tenseList"></div>
   </section>
 
@@ -468,6 +487,14 @@
       <div><h2 id="tName"></h2><small id="tEn"></small></div>
     </div>
     <div class="scroll" id="tBody"></div>
+  </section>
+
+  <section id="verb" class="screen">
+    <div class="dhead">
+      <button class="x" id="verbBack" aria-label="Back">‹</button>
+      <div><h2 id="vName"></h2><small id="vEn"></small></div>
+    </div>
+    <div class="scroll" id="vBody"></div>
   </section>
 
   <!-- DRILL -->
@@ -627,7 +654,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -1516,7 +1543,7 @@ function drillFinish(){
   const n = D.res.length, g = D.res.filter(r => r.ok).length, pct = n ? Math.round(g / n * 100) : 0;
   if (n === D.items.length && !D.retry) saveScore(D.scoreKey, g + '/' + n);
   if (D.spot && !D.retry && n){ markSpotDone(g + '/' + n); D.spot = false; }
-  if (!D.retry) logProgress(D.scoreKey, D.id === 'mixed' ? 'Mixed practice' : tenseName(D.id), g, n);
+  if (!D.retry) logProgress(D.scoreKey, D.from === 'verb' ? 'Verb · ' + D.id : D.id === 'mixed' ? 'Mixed practice' : tenseName(D.id), g, n);
   D.retry = false;
   const missed = D.res.filter(r => !r.ok);
   $('ddPct').textContent = pct + '%';
@@ -1536,7 +1563,7 @@ function drillFinish(){
   requestAnimationFrame(() => requestAnimationFrame(() => $('ddArc').style.strokeDashoffset = 402 * (1 - pct / 100)));
   renderTenseList(); if (typeof renderNoteList === 'function') renderNoteList();
 }
-function drillExit(){ if (D.from === 'note') openNote(D.id); else if (D.from === 'tense' && D.id !== 'mixed') openTense(D.id); else show('tenses'); }
+function drillExit(){ if (D.from === 'verb') openVerb(VCUR); else if (D.from === 'note') openNote(D.id); else if (D.from === 'tense' && D.id !== 'mixed') openTense(D.id); else show('tenses'); }
 
 $('dCard').onclick = e => { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') drillSay(); };
 $('dYes').onclick = () => drillAnswer(true);
@@ -3159,7 +3186,8 @@ function renderHome(){
     (done ? '<div class="done">✓ Done today · ' + esc(done) + (streak > 1 ? ' · 🔥 ' + streak + ' days in a row' : '') + '</div>' : (streak ? '<div class="done">🔥 ' + streak + '-day streak. Keep it going.</div>' : '')) +
     '</div></div>';
   h += termStackHTML();
-  h += '<button class="homeRow" id="hCheat"><i>📋</i><div><b>Cheat sheet</b><small>All tenses on one page</small></div><span class="chev">›</span></button>';
+  h += '<button class="homeRow" id="hCheat"><i>📋</i><div><b>Cheat sheet</b><small>All tenses on one page</small></div><span class="chev">›</span></button>' +
+    '<button class="homeRow" id="hVerb"><i>🔎</i><div><b>Verb lookup</b><small>Any verb, every tense</small></div><span class="chev">›</span></button>';
   const w = weekStats();
   const dn = ['M','T','W','T','F','S','S'];
   const st = streakInfo();
@@ -3173,6 +3201,7 @@ function renderHome(){
   $('spTest').onclick = () => testTopic(sp);
   if ($('spTog')) $('spTog').onclick = () => { SPOT_OPEN = col ? dayNum() : null; renderHome(); };
   $('hCheat').onclick = () => { openNote('chuleta'); BACK = 'home'; };
+  $('hVerb').onclick = openVerbSearch;
   wireTerms();
 }
 document.querySelectorAll('.cog').forEach(b => b.onclick = () => openSettings());
@@ -3271,6 +3300,8 @@ function goBack(){
   if (onScreen('done')){ $('againBtn').click(); return true; }
   if (onScreen('drillDone')){ drillExit(); return true; }
   if (onScreen('tense')){ $('tenseBack').click(); return true; }
+  if (onScreen('verb')){ $('verbBack').click(); return true; }
+  if (!$('vbSug').hidden){ $('vbSug').hidden = true; return true; }
   if (onScreen('setup') || onScreen('tenses') || onScreen('notes')){ renderHome(); show('home'); return true; }
   return false;                                   // on Home: let the gesture leave the app
 }
@@ -3365,6 +3396,309 @@ function saveEdit(i, ed){
 $('awFindF').onsubmit = e => { e.preventDefault(); openFind($('awFind').value.trim()); };
 $('fdQ').addEventListener('input', () => { FD.open = null; renderFind(); });
 $('fdClose').onclick = () => $('findModal').classList.remove('on');
+
+/* ---------- Verb lookup: a small conjugation engine ----------
+   Regular verbs and the common patterns are worked out by rule; only true irregulars are stored.
+   Patterns: ie / ue / i (stem changes, incl. the -ir knock-on changes), zc (conocer), ducir (conducir),
+   uir (construir), acc (enviar → envío). Spelling changes (-car/-gar/-zar/-ger/-gir/-guir/-cer) and
+   vowel stems (leer → leyó) are detected from the infinitive. */
+const VB_END = {
+  pres:{ ar:'o as a amos áis an', er:'o es e emos éis en', ir:'o es e imos ís en' },
+  pret:{ ar:'é aste ó amos asteis aron', er:'í iste ió imos isteis ieron', ir:'í iste ió imos isteis ieron' },
+  impf:{ ar:'aba abas aba ábamos abais aban', er:'ía ías ía íamos íais ían', ir:'ía ías ía íamos íais ían' },
+  subj:{ ar:'e es e emos éis en', er:'a as a amos áis an', ir:'a as a amos áis an' }
+};
+const VB_FUT = 'é ás á emos éis án'.split(' '), VB_CON = 'ía ías ía íamos íais ían'.split(' ');
+const VB_HAB = { perf:'he has ha hemos habéis han', plus:'había habías había habíamos habíais habían', fperf:'habré habrás habrá habremos habréis habrán',
+  cperf:'habría habrías habría habríamos habríais habrían', sperf:'haya hayas haya hayamos hayáis hayan', splus:'hubiera hubieras hubiera hubiéramos hubierais hubieran' };
+const VB_EST = { pres:'estoy estás está estamos estáis están', impf:'estaba estabas estaba estábamos estabais estaban', pret:'estuve estuviste estuvo estuvimos estuvisteis estuvieron',
+  fut:'estaré estarás estará estaremos estaréis estarán', con:'estaría estarías estaría estaríamos estaríais estarían' };
+const W = s => s.split(' ');
+const BOOT = [0, 1, 2, 5];
+
+// Verb list: en, p = pattern, and explicit forms only where needed.
+// pres/pret/subj/impf: 6 forms · pretS: strong preterite stem (tuv → tuve, tuvo…) · fut: future stem · part · ger · imp: tú · base: prefixed verbs (obtener → tener)
+const VB = {
+ ser:{ en:'to be', pres:'soy eres es somos sois son', pret:'fui fuiste fue fuimos fuisteis fueron', subj:'sea seas sea seamos seáis sean', impf:'era eras era éramos erais eran', imp:'sé' },
+ estar:{ en:'to be (state, place)', pres:'estoy estás está estamos estáis están', pretS:'estuv', subj:'esté estés esté estemos estéis estén', imp:'está' },
+ ir:{ en:'to go', pres:'voy vas va vamos vais van', pret:'fui fuiste fue fuimos fuisteis fueron', subj:'vaya vayas vaya vayamos vayáis vayan', impf:'iba ibas iba íbamos ibais iban', imp:'ve', nos:'vamos', ger:'yendo' },
+ haber:{ en:'to have (auxiliary) · hay = there is', pres:'he has ha hemos habéis han', pretS:'hub', subj:'haya hayas haya hayamos hayáis hayan', fut:'habr', noimp:1 },
+ tener:{ en:'to have', pres:'tengo tienes tiene tenemos tenéis tienen', pretS:'tuv', fut:'tendr', imp:'ten' },
+ hacer:{ en:'to do, make', pres:'hago haces hace hacemos hacéis hacen', pret:'hice hiciste hizo hicimos hicisteis hicieron', fut:'har', part:'hecho', imp:'haz' },
+ decir:{ en:'to say, tell', pres:'digo dices dice decimos decís dicen', pretS:'dij', fut:'dir', part:'dicho', imp:'di', ger:'diciendo' },
+ poder:{ en:'can, to be able to', p:'ue', pretS:'pud', fut:'podr', ger:'pudiendo', noimp:1 },
+ poner:{ en:'to put', pres:'pongo pones pone ponemos ponéis ponen', pretS:'pus', fut:'pondr', part:'puesto', imp:'pon' },
+ querer:{ en:'to want, love', p:'ie', pretS:'quis', fut:'querr' },
+ saber:{ en:'to know (facts)', pres:'sé sabes sabe sabemos sabéis saben', pretS:'sup', subj:'sepa sepas sepa sepamos sepáis sepan', fut:'sabr' },
+ venir:{ en:'to come', pres:'vengo vienes viene venimos venís vienen', pretS:'vin', fut:'vendr', imp:'ven', ger:'viniendo' },
+ salir:{ en:'to go out, leave', pres:'salgo sales sale salimos salís salen', fut:'saldr', imp:'sal' },
+ traer:{ en:'to bring', pres:'traigo traes trae traemos traéis traen', pretS:'traj' },
+ caer:{ en:'to fall', pres:'caigo caes cae caemos caéis caen' },
+ dar:{ en:'to give', pres:'doy das da damos dais dan', pret:'di diste dio dimos disteis dieron', subj:'dé des dé demos deis den' },
+ ver:{ en:'to see', pres:'veo ves ve vemos veis ven', pret:'vi viste vio vimos visteis vieron', impf:'veía veías veía veíamos veíais veían', part:'visto' },
+ oír:{ en:'to hear', pres:'oigo oyes oye oímos oís oyen', fut:'oir' },
+ valer:{ en:'to be worth, cost', pres:'valgo vales vale valemos valéis valen', fut:'valdr' },
+ caber:{ en:'to fit', pres:'quepo cabes cabe cabemos cabéis caben', pretS:'cup', fut:'cabr' },
+ andar:{ en:'to walk', pretS:'anduv' },
+ oler:{ en:'to smell', pres:'huelo hueles huele olemos oléis huelen', subj:'huela huelas huela olamos oláis huelan' },
+ reír:{ en:'to laugh', pres:'río ríes ríe reímos reís ríen', pret:'reí reíste rio reímos reísteis rieron', subj:'ría rías ría riamos riáis rían', ger:'riendo', part:'reído' },
+ sonreír:{ en:'to smile', base:'reír' },
+ freír:{ en:'to fry', base:'reír', part:'frito' },
+ conocer:{ en:'to know (people, places)', p:'zc' }, conducir:{ en:'to drive', p:'ducir' },
+ pedir:{ en:'to ask for, order', p:'i' }, dormir:{ en:'to sleep', p:'ue' }, sentir:{ en:'to feel, be sorry', p:'ie' }, preferir:{ en:'to prefer', p:'ie' },
+ volver:{ en:'to return', p:'ue', part:'vuelto' }, pensar:{ en:'to think', p:'ie' }, cerrar:{ en:'to close', p:'ie' }, entender:{ en:'to understand', p:'ie' },
+ empezar:{ en:'to start', p:'ie' }, encontrar:{ en:'to find', p:'ue' }, jugar:{ en:'to play', p:'ue' }, seguir:{ en:'to follow, carry on', p:'i' },
+ elegir:{ en:'to choose', p:'i' }, llegar:{ en:'to arrive' }, pagar:{ en:'to pay' }, buscar:{ en:'to look for' }, leer:{ en:'to read' },
+ escribir:{ en:'to write', part:'escrito' }, abrir:{ en:'to open', part:'abierto' }, romper:{ en:'to break', part:'roto' },
+ // e → ie
+ despertar:{ en:'to wake (someone) up', p:'ie' }, sentar:{ en:'to sit (someone) down', p:'ie' }, comenzar:{ en:'to begin', p:'ie' }, calentar:{ en:'to heat up', p:'ie' },
+ nevar:{ en:'to snow', p:'ie' }, negar:{ en:'to deny', p:'ie' }, recomendar:{ en:'to recommend', p:'ie' }, perder:{ en:'to lose, miss', p:'ie' },
+ encender:{ en:'to switch on, light', p:'ie' }, defender:{ en:'to defend', p:'ie' }, atender:{ en:'to attend to, serve', p:'ie' }, mentir:{ en:'to lie', p:'ie' },
+ divertir:{ en:'to amuse · divertirse = to have fun', p:'ie' }, sugerir:{ en:'to suggest', p:'ie' }, convertir:{ en:'to turn into', p:'ie' }, advertir:{ en:'to warn', p:'ie' },
+ confesar:{ en:'to confess', p:'ie' }, fregar:{ en:'to wash up, scrub', p:'ie' }, tropezar:{ en:'to trip', p:'ie' }, apretar:{ en:'to squeeze, press', p:'ie' },
+ // o → ue
+ recordar:{ en:'to remember, remind', p:'ue' }, acostar:{ en:'to put to bed · acostarse = to go to bed', p:'ue' }, probar:{ en:'to try, taste', p:'ue' }, mostrar:{ en:'to show', p:'ue' },
+ demostrar:{ en:'to prove, show', p:'ue' }, costar:{ en:'to cost', p:'ue' }, contar:{ en:'to count, tell', p:'ue' }, soñar:{ en:'to dream', p:'ue' }, volar:{ en:'to fly', p:'ue' },
+ sonar:{ en:'to ring, sound', p:'ue' }, almorzar:{ en:'to have lunch', p:'ue' }, colgar:{ en:'to hang (up)', p:'ue' }, rogar:{ en:'to beg', p:'ue' }, aprobar:{ en:'to pass, approve', p:'ue' },
+ mover:{ en:'to move', p:'ue' }, llover:{ en:'to rain', p:'ue' }, doler:{ en:'to hurt', p:'ue' }, morder:{ en:'to bite', p:'ue' }, soler:{ en:'to usually (do)', p:'ue', noimp:1 },
+ devolver:{ en:'to give back', p:'ue', part:'devuelto' }, envolver:{ en:'to wrap', p:'ue', part:'envuelto' }, resolver:{ en:'to solve', p:'ue', part:'resuelto' },
+ morir:{ en:'to die', p:'ue', part:'muerto' },
+ // e → i
+ servir:{ en:'to serve, be useful', p:'i' }, repetir:{ en:'to repeat', p:'i' }, vestir:{ en:'to dress · vestirse = to get dressed', p:'i' }, medir:{ en:'to measure', p:'i' },
+ conseguir:{ en:'to get, manage to', p:'i' }, perseguir:{ en:'to chase', p:'i' }, corregir:{ en:'to correct', p:'i' }, despedir:{ en:'to fire · despedirse = to say goodbye', p:'i' },
+ impedir:{ en:'to prevent', p:'i' }, competir:{ en:'to compete', p:'i' },
+ // -zc-
+ parecer:{ en:'to seem', p:'zc' }, ofrecer:{ en:'to offer', p:'zc' }, agradecer:{ en:'to be grateful for', p:'zc' }, crecer:{ en:'to grow', p:'zc' }, nacer:{ en:'to be born', p:'zc' },
+ merecer:{ en:'to deserve', p:'zc' }, obedecer:{ en:'to obey', p:'zc' }, desaparecer:{ en:'to disappear', p:'zc' }, establecer:{ en:'to establish', p:'zc' },
+ pertenecer:{ en:'to belong', p:'zc' }, reconocer:{ en:'to recognise', p:'zc' }, traducir:{ en:'to translate', p:'ducir' }, producir:{ en:'to produce', p:'ducir' },
+ reducir:{ en:'to reduce', p:'ducir' }, introducir:{ en:'to introduce, insert', p:'ducir' },
+ // -uir
+ construir:{ en:'to build', p:'uir' }, destruir:{ en:'to destroy', p:'uir' }, incluir:{ en:'to include', p:'uir' }, concluir:{ en:'to conclude', p:'uir' },
+ contribuir:{ en:'to contribute', p:'uir' }, distribuir:{ en:'to distribute', p:'uir' }, huir:{ en:'to flee', p:'uir' }, sustituir:{ en:'to replace', p:'uir' },
+ // vowel stems, spelling changes
+ creer:{ en:'to believe, think' }, poseer:{ en:'to own' }, coger:{ en:'to take, catch' }, escoger:{ en:'to choose' }, recoger:{ en:'to pick up, collect' },
+ proteger:{ en:'to protect' }, dirigir:{ en:'to direct, manage' }, exigir:{ en:'to demand' }, vencer:{ en:'to beat, win' }, convencer:{ en:'to convince' },
+ tocar:{ en:'to touch, play (music)' }, sacar:{ en:'to take out, get' }, explicar:{ en:'to explain' }, practicar:{ en:'to practise' }, aparcar:{ en:'to park' },
+ entregar:{ en:'to hand in, deliver' }, apagar:{ en:'to switch off' }, cruzar:{ en:'to cross' }, utilizar:{ en:'to use' }, organizar:{ en:'to organise' },
+ realizar:{ en:'to carry out' }, alcanzar:{ en:'to reach' }, abrazar:{ en:'to hug' }, averiguar:{ en:'to find out' },
+ enviar:{ en:'to send', p:'acc' }, confiar:{ en:'to trust', p:'acc' }, esquiar:{ en:'to ski', p:'acc' }, continuar:{ en:'to continue', p:'acc' }, actuar:{ en:'to act', p:'acc' },
+ // participles
+ descubrir:{ en:'to discover', part:'descubierto' }, cubrir:{ en:'to cover', part:'cubierto' }, describir:{ en:'to describe', part:'descrito' },
+ // prefixed irregulars
+ obtener:{ en:'to obtain', base:'tener' }, mantener:{ en:'to keep, maintain', base:'tener' }, contener:{ en:'to contain', base:'tener' }, detener:{ en:'to stop, arrest', base:'tener' },
+ sostener:{ en:'to hold, support', base:'tener' }, proponer:{ en:'to propose', base:'poner' }, componer:{ en:'to compose', base:'poner' }, suponer:{ en:'to suppose', base:'poner' },
+ disponer:{ en:'to arrange, have available', base:'poner' }, imponer:{ en:'to impose', base:'poner' }, convenir:{ en:'to suit, be advisable', base:'venir' },
+ prevenir:{ en:'to prevent', base:'venir' }, intervenir:{ en:'to intervene', base:'venir' }, atraer:{ en:'to attract', base:'traer' }, distraer:{ en:'to distract', base:'traer' },
+ deshacer:{ en:'to undo, unpack', base:'hacer' }, rehacer:{ en:'to redo', base:'hacer' }, predecir:{ en:'to predict', base:'decir', imp:'predice' },
+ contradecir:{ en:'to contradict', base:'decir', imp:'contradice' }, atrever:{ en:'to dare (atreverse)' }, recaer:{ en:'to relapse', base:'caer' }
+};
+
+const vbFold = s => String(s).replace(/[áéíóú]/g, c => ({ á:'a', é:'e', í:'i', ó:'o', ú:'u' })[c]);   // drop accents, keep ñ
+const ACCENT = { a:'á', e:'é', i:'í', o:'ó', u:'ú' };
+// put the written accent on the stressed vowel (used when a pronoun is attached: llama + te → llámate)
+function vbStress(w){
+  if (/[áéíóú]/.test(w)) return w;
+  const groups = [], re = /[aeiouü]+/g; let m;
+  while ((m = re.exec(w))) groups.push([m.index, m[0]]);
+  if (groups.length < 2) return w;
+  const [i, g] = /[aeiouns]$/.test(w) ? groups[groups.length - 2] : groups[groups.length - 1];
+  let k = g.search(/[aeo]/); if (k < 0) k = g.length - 1;
+  return w.slice(0, i + k) + ACCENT[g[k]] + w.slice(i + k + 1);
+}
+function vbSpell(inf, stem, end){
+  const e0 = end[0] || '', front = /[eé]/.test(e0), back = /[aoáó]/.test(e0);
+  if (/car$/.test(inf) && front) stem = stem.replace(/c$/, 'qu');
+  else if (/gar$/.test(inf) && front) stem = stem.replace(/g$/, 'gu');
+  else if (/guar$/.test(inf) && front) stem = stem.replace(/gu$/, 'gü');
+  else if (/zar$/.test(inf) && front) stem = stem.replace(/z$/, 'c');
+  else if (/guir$/.test(inf) && back) stem = stem.replace(/gu$/, 'g');
+  else if (/g[ei]r$/.test(inf) && back) stem = stem.replace(/g$/, 'j');
+  else if (/[nr]c[ei]r$/.test(inf) && back) stem = stem.replace(/c$/, 'z');
+  return stem + end;
+}
+function vbChange(stem, kind){         // last e/o/u in the stem
+  const map = { ie:['e','ie'], ue:['o','ue'], i:['e','i'], u:['o','u'] };
+  if (kind === 'ue' && /u[^aeiou]*$/.test(stem) && !/o[^aeiou]*$/.test(stem)) return stem.replace(/u([^aeiou]*)$/, 'ue$1');   // jugar
+  const [a, b] = map[kind], k = stem.lastIndexOf(a);
+  if (k < 0) return stem;
+  let out = stem.slice(0, k) + b + stem.slice(k + 1);
+  if (kind === 'ue' && k === 0) out = 'h' + out;            // oler → huelo
+  if (kind === 'ue' && /gue$/.test(stem.slice(0, k) + 'ue')) out = stem.slice(0, k - 1) + 'güe' + stem.slice(k + 1);   // avergonzar (not in list)
+  return out;
+}
+function vbRegular(inf){ return vbBuild(inf, {}, true); }
+function vbBuild(inf, d, plain){
+  const cls = vbFold(inf).slice(-2), stem = inf.slice(0, -2), E = t => W(VB_END[t][cls]);
+  const p = plain ? '' : (d.p || ''), small = cls === 'ir' && /^(ie|ue|i)$/.test(p) ? (p === 'ue' ? 'u' : 'i') : null;
+  const vstem = !plain && cls !== 'ar' && /[aeo]$/.test(stem);                       // leer, caer, creer, oír
+  const sp = (s, e) => plain ? s + e : vbSpell(inf, s, e);
+  const acc = s => s.replace(/([iu])([^aeiou]*)$/, (m, v, c) => ACCENT[v] + c);       // enviar → enví
+  const big = p === 'ie' || p === 'ue' || p === 'i' ? vbChange(stem, p) : p === 'acc' ? acc(stem) : stem;
+  const yo = (s, e) => p === 'zc' || p === 'ducir' ? s.slice(0, -1) + 'zc' + e : sp(s, e);
+  // present
+  let pres = d.pres ? W(d.pres) : E('pres').map((e, i) => {
+    const s = BOOT.includes(i) ? big : stem;
+    if (p === 'uir' && BOOT.includes(i)) return s + 'y' + e;
+    if (i === 0) return yo(s, e);
+    return sp(s, e);
+  });
+  // preterite
+  let pret;
+  if (d.pret) pret = W(d.pret);
+  else if (d.pretS){ const j = /j$/.test(d.pretS); pret = ['e','iste','o','imos','isteis', j ? 'eron' : 'ieron'].map(e => d.pretS + e); }
+  else if (p === 'ducir'){ const s = stem.slice(0, -1) + 'j'; pret = ['e','iste','o','imos','isteis','eron'].map(e => s + e); }
+  else pret = E('pret').map((e, i) => {
+    let s = (small && (i === 2 || i === 5)) ? vbChange(stem, small) : stem;
+    if ((vstem || p === 'uir') && (i === 2 || i === 5)) return s + (i === 2 ? 'yó' : 'yeron');
+    if (vstem && /^i/.test(e)) e = 'í' + e.slice(1);
+    return sp(s, e);
+  });
+  // subjunctive
+  let subj;
+  if (d.subj) subj = W(d.subj);
+  else if (d.pres && /o$/.test(pres[0])) subj = E('subj').map(e => pres[0].slice(0, -1) + e);   // tengo → tenga
+  else subj = E('subj').map((e, i) => {
+    if (p === 'zc' || p === 'ducir') return stem.slice(0, -1) + 'zc' + e;
+    if (p === 'uir') return stem + 'y' + e;
+    if (p === 'i') return sp(vbChange(stem, 'i'), e);
+    if (BOOT.includes(i)) return sp(big, e);
+    if (small) return sp(vbChange(stem, small), e);
+    return sp(stem, e);
+  });
+  const impf = d.impf ? W(d.impf) : E('impf').map(e => stem + e);
+  const fs = d.fut || inf.replace('í', 'i');
+  const fut = VB_FUT.map(e => fs + e), con = VB_CON.map(e => fs + e);
+  const base = pret[5].slice(0, -3);                                                    // ellos − ron
+  const simp = ['ra','ras','ra','ramos','rais','ran'].map((e, i) => i === 3 ? base.slice(0, -1) + ACCENT[base.slice(-1)] + e : base + e);
+  const part = d.part || (vstem ? stem + 'ído' : stem + (cls === 'ar' ? 'ado' : 'ido'));
+  let ger = d.ger || (cls === 'ar' ? stem + 'ando' : (vstem || p === 'uir') ? stem + 'yendo' : (small ? vbChange(stem, small) : stem) + 'iendo');
+  const imp = d.noimp ? null : [d.imp || pres[2], subj[2], d.nos || subj[3], (inf === 'ir' ? 'id' : vbFold(inf).slice(0, -1) + 'd').replace(/^oid$/, 'oíd').replace(/eid$/, 'eíd'), subj[5]];
+  const neg = d.noimp ? null : [1, 2, 3, 4, 5].map(i => 'no ' + subj[i]);
+  return { pres, pret, impf, fut, con, subj, simp, part, ger, imp, neg };
+}
+// prefixed verbs (obtener → tener): conjugate the base and add the prefix; tú imperative takes an accent (obtén)
+function vbConj(inf){
+  const d = VB[inf] || {};
+  if (d.base && d.base !== inf){
+    const pre = inf.slice(0, inf.length - d.base.length), b = vbConj(d.base), add = a => a && a.map(x => x.startsWith('no ') ? 'no ' + pre + x.slice(3) : pre + x);
+    const r = {}; for (const k in b) r[k] = Array.isArray(b[k]) ? add(b[k]) : (typeof b[k] === 'string' ? pre + b[k] : b[k]);
+    if (r.imp){ r.imp[0] = d.imp || (/^(ten|pon|ven|sal)$/.test(b.imp[0]) ? pre + b.imp[0].replace(/([aeo])n$/, (m, v) => ACCENT[v] + 'n').replace(/al$/, 'ál') : r.imp[0]); }
+    if (d.part) r.part = d.part;
+    return r;
+  }
+  return vbBuild(inf, d, false);
+}
+
+/* ---------- Verb lookup page ---------- */
+const VB_PRON = ['me','te','se','nos','os','se'];
+const VB_IMP_L = ['tú','usted','nosotros','vosotros','ustedes'];
+function vbKnown(){
+  const m = new Map();
+  Object.keys(VB).forEach(k => m.set(k, VB[k].en));
+  CONJ.forEach(v => { if (!m.has(v.inf)) m.set(v.inf, v.en); });
+  (typeof VOC !== 'undefined' ? VOC : []).forEach(r => {
+    const w = String(r.es || '').trim().toLowerCase();
+    if (/^[a-záéíóúñü]+(ar|er|ir|ír)(se)?$/.test(w) && !m.has(w)) m.set(w, String(r.en || '').replace(/^to /, 'to '));
+  });
+  return m;
+}
+// mark what differs from the regular form in red (pienso vs penso → p{ie}nso)
+function vbMark(form, reg){
+  if (!form) return '–';
+  if (!reg || form === reg) return esc(form);
+  let a = 0; while (a < form.length && a < reg.length && form[a] === reg[a]) a++;
+  let b = 0; while (b < form.length - a && b < reg.length - a && form[form.length - 1 - b] === reg[reg.length - 1 - b]) b++;
+  return '<span class="nw">' + esc(form.slice(0, a)) + '<b class="vr">' + esc(form.slice(a, form.length - b)) + '</b>' + esc(form.slice(form.length - b)) + '</span>';
+}
+function vbAttach(form, pron, slot){      // imperative / gerund with the pronoun attached
+  if (slot === 'nos') return vbStress(form).replace(/s$/, '') + 'nos';                // sentemos → sentémonos
+  if (slot === 'vos') return form === 'id' ? 'idos' : form.replace(/id$/, 'íos').replace(/d$/, 'os');   // sentad → sentaos, vestid → vestíos
+  return vbStress(form) + pron;
+}
+function vbData(raw){
+  let inf = String(raw || '').trim().toLowerCase(), refl = false;
+  if (/(ar|er|ir|ír)se$/.test(inf)){ refl = true; inf = inf.slice(0, -2); }
+  const known = vbKnown(), d = vbConj(inf), r = vbRegular(inf);
+  return { inf, refl, d, r, en: known.get(inf + (refl ? 'se' : '')) || known.get(inf) || '', listed: !!VB[inf] || CONJ.some(v => v.inf === inf) };
+}
+function vbTable(cols, rows, labels){
+  return '<div class="cx"><table class="vbt"><tr><th class="lab"></th>' + cols.map(c => '<th>' + c[0] + (c[1] ? '<small>' + c[1] + '</small>' : '') + '</th>').join('') + '</tr>' +
+    labels.map((l, i) => '<tr><td class="lab">' + l + '</td>' + rows.map(col => '<td>' + col[i] + '</td>').join('') + '</tr>').join('') + '</table></div>';
+}
+function openVerb(raw, from){
+  const V = vbData(raw), { inf, refl, d, r } = V;
+  if (from) VBACK = from;
+  const pr = i => refl ? VB_PRON[i] + ' ' : '';
+  const col = k => d[k].map((f, i) => pr(i) + vbMark(f, r[k][i]));
+  const comp = (aux, k) => W(aux).map((a, i) => pr(i) + a + ' ' + vbMark(d.part, r.part));
+  const prog = aux => W(aux).map((a, i) => pr(i) + a + ' ' + vbMark(d.ger, r.ger));
+  const name = inf + (refl ? 'se' : '');
+  $('vName').textContent = name; $('vEn').textContent = V.en || '';
+  let h = '';
+  if (!V.listed) h += '<div class="box vbWarn">“' + esc(name) + '” isn’t in my verb list, so it’s shown as a regular verb. Most verbs are regular, but check it if a form looks odd.</div>';
+  h += '<div class="box"><h3>Participles</h3><div class="vbParts"><div><small>Gerund · -ing</small><b>' + (refl ? esc(vbAttach(d.ger, 'se')) : vbMark(d.ger, r.ger)) + '</b></div><div><small>Past participle</small><b>' + vbMark(d.part, r.part) + '</b></div></div>' +
+    '<div class="vbKey"><b class="vr">red</b> = different from a regular verb</div></div>';
+  h += '<div class="box"><h3 class="vbH">Indicative<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Presente','present'],['Indefinido','preterite'],['Imperfecto','imperfect'],['Futuro','future'],['Condicional','conditional']],
+    ['pres','pret','impf','fut','con'].map(col), P) + '</div>';
+  h += '<div class="box"><h3>Subjunctive</h3>' + vbTable([['Presente','present'],['Imperfecto','imperfect']], [col('subj'), col('simp')], P) + '</div>';
+  if (d.imp){
+    const aff = d.imp.map((f, i) => {
+      if (!refl) return vbMark(f, r.imp[i]);
+      const slot = i === 2 ? 'nos' : i === 3 ? 'vos' : '';
+      return '<span class="nw">' + esc(vbAttach(f, ['te','se','nos','os','se'][i], slot)) + '</span>';
+    });
+    const neg = d.neg.map((f, i) => refl ? 'no ' + ['te','se','nos','os','se'][i] + ' ' + vbMark(f.slice(3), r.neg[i].slice(3)) : 'no ' + vbMark(f.slice(3), r.neg[i].slice(3)));
+    h += '<div class="box"><h3>Imperative</h3>' + vbTable([['Affirmative','do it'],['Negative','don’t']], [aff, neg], VB_IMP_L) + '</div>';
+  } else h += '<div class="box"><h3>Imperative</h3><div class="note" style="margin:0">' + esc(name) + ' has no imperative in normal use.</div></div>';
+  h += '<div class="box"><h3 class="vbH">Perfect<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Perfecto','have done'],['Pluscuamperfecto','had done'],['Futuro perfecto','will have done'],['Condicional perfecto','would have done']],
+    [comp(VB_HAB.perf), comp(VB_HAB.plus), comp(VB_HAB.fperf), comp(VB_HAB.cperf)], P) + '</div>';
+  h += '<div class="box"><h3>Perfect subjunctive</h3>' + vbTable([['Perfecto','haya …'],['Pluscuamperfecto','hubiera …']], [comp(VB_HAB.sperf), comp(VB_HAB.splus)], P) + '</div>';
+  h += '<div class="box"><h3 class="vbH">Progressive · estar + gerund<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Presente','am doing'],['Imperfecto','was doing'],['Indefinido','was doing (and finished)'],['Futuro','will be doing'],['Condicional','would be doing']],
+    [prog(VB_EST.pres), prog(VB_EST.impf), prog(VB_EST.pret), prog(VB_EST.fut), prog(VB_EST.con)], P) + '</div>';
+  h += '<div class="box"><h3>Practise ' + esc(name) + '</h3><div class="note">Every tense and person, at random.</div><div class="chips" id="vbN">' + [10,20,40].map(n => '<button class="chip' + (PR.n === n ? ' on' : '') + '" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
+    '<button class="btn primary" id="vbGo" style="margin-top:12px;padding:13px">Start</button></div>';
+  $('vBody').innerHTML = h; $('vBody').scrollTop = 0;
+  $('vbN').querySelectorAll('button').forEach(b => b.onclick = () => { PR.n = +b.dataset.v; $('vbN').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('vbGo').onclick = () => startVerbDrill(raw);
+  VCUR = raw; show('verb'); window.scrollTo(0, 0);
+}
+let VBACK = 'tenses', VCUR = '';
+$('verbBack').onclick = () => { if (VBACK === 'home'){ renderHome(); show('home'); } else show('tenses'); };
+function startVerbDrill(raw){
+  const V = vbData(raw), { d, refl } = V, name = V.inf + (refl ? 'se' : '');
+  const T = [['presente','pres'],['indefinido','pret'],['imperfecto','impf'],['futuro','fut'],['condicional','con'],['subj-presente','subj'],['subj-imperfecto','simp']];
+  const items = [], seen = new Set(); let tries = 0;
+  while (items.length < PR.n && tries++ < 400){
+    const [t, k] = rnd(T), i = Math.floor(Math.random() * 6), key = t + i;
+    if (seen.has(key) && seen.size < T.length * 6) continue;
+    seen.add(key);
+    const ans = (refl ? VB_PRON[i] + ' ' : '') + d[k][i];
+    items.push({ t, e:[P[i] + ' ___', name, ans, '', [], ''] });
+  }
+  D.items = items; D.i = 0; D.res = []; D.id = name; D.scoreKey = 'verb:' + name; D.conj = true; D.spot = false; D.from = 'verb'; $('dUndoTop').disabled = true;
+  $('drillMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === D.mode));
+  show('drill'); renderDrill();
+}
+// search box on Tenses
+function vbSuggest(){
+  const q = bare($('vbQ').value), box = $('vbSug');
+  if (!q){ box.innerHTML = ''; box.hidden = true; return; }
+  const known = vbKnown(), hits = [];
+  known.forEach((en, inf) => {
+    const f = bare(inf), score = f.startsWith(q) ? 0 : f.includes(q) ? 1 : bare(en).includes(q) ? 2 : -1;
+    if (score >= 0) hits.push([score, inf, en]);
+  });
+  hits.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length || a[1].localeCompare(b[1]));
+  let html = hits.slice(0, 8).map(([, inf, en]) => '<button data-v="' + esc(inf) + '"><b>' + esc(inf) + '</b><span>' + esc(en || '') + '</span></button>').join('');
+  const typed = $('vbQ').value.trim().toLowerCase();
+  if (!hits.some(x => x[1] === typed) && /^[a-záéíóúñü]+(ar|er|ir|ír)(se)?$/.test(typed)) html += '<button data-v="' + esc(typed) + '"><b>' + esc(typed) + '</b><span>look it up anyway</span></button>';
+  if (!html) html = '<div class="vbNone">No verb found. Type the infinitive, e.g. caer.</div>';
+  box.innerHTML = html; box.hidden = false;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { $('vbQ').value = ''; box.hidden = true; openVerb(b.dataset.v, 'tenses'); });
+}
+$('vbQ').addEventListener('input', vbSuggest);
+$('vbQ').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); const b = $('vbSug').querySelector('button'); if (b) b.click(); } });
+function openVerbSearch(){ show('tenses'); window.scrollTo(0, 0); $('tenseList').scrollTop = 0; setTimeout(() => $('vbQ').focus(), 60); }
 
 let BACK = 'tenses';
 renderTenseList();
