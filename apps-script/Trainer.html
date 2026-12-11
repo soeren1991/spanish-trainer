@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v22';
+const APP_VERSION = 'v23';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3678,7 +3678,8 @@ function openVerb(raw, from){
     '<div class="vbKey"><b class="vr">red</b> = different from a regular verb</div></div>';
   h += '<div class="box"><h3 class="vbH">Indicative<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Presente','present'],['Indefinido','preterite'],['Imperfecto','imperfect'],['Futuro','future'],['Condicional','conditional']],
     ['pres','pret','impf','fut','con'].map(col), P) + '</div>';
-  h += '<div class="box"><h3>Subjunctive</h3>' + vbTable([['Presente','present'],['Imperfecto','imperfect']], [col('subj'), col('simp')], P) + '</div>';
+  h += '<div class="box"><h3 class="vbH">Subjunctive<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Presente','present'],['Imperfecto','imperfect'],['Perfecto','haya + participle'],['Pluscuamperfecto','hubiera + participle']],
+    [col('subj'), col('simp'), comp(VB_HAB.sperf), comp(VB_HAB.splus)], P) + '</div>';
   if (d.imp){
     const aff = d.imp.map((f, i) => {
       if (!refl) return vbMark(f, r.imp[i]);
@@ -3690,7 +3691,6 @@ function openVerb(raw, from){
   } else h += '<div class="box"><h3>Imperative</h3><div class="note" style="margin:0">' + esc(name) + ' has no imperative in normal use.</div></div>';
   h += '<div class="box"><h3 class="vbH">Perfect<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Perfecto','have done'],['Pluscuamperfecto','had done'],['Futuro perfecto','will have done'],['Condicional perfecto','would have done']],
     [comp(VB_HAB.perf), comp(VB_HAB.plus), comp(VB_HAB.fperf), comp(VB_HAB.cperf)], P) + '</div>';
-  h += '<div class="box"><h3>Perfect subjunctive</h3>' + vbTable([['Perfecto','haya …'],['Pluscuamperfecto','hubiera …']], [comp(VB_HAB.sperf), comp(VB_HAB.splus)], P) + '</div>';
   h += '<div class="box"><h3 class="vbH">Progressive · estar + gerund<span class="cxHint vbMore">more →</span></h3>' + vbTable([['Presente','am doing'],['Imperfecto','was doing'],['Indefinido','was doing (and finished)'],['Futuro','will be doing'],['Condicional','would be doing']],
     [prog(VB_EST.pres), prog(VB_EST.impf), prog(VB_EST.pret), prog(VB_EST.fut), prog(VB_EST.con)], P) + '</div>';
   h += '<div class="box"><h3>Practise ' + esc(name) + '</h3><div class="note">Every tense and person, at random.</div><div class="chips" id="vbN">' + [10,20,40].map(n => '<button class="chip' + (PR.n === n ? ' on' : '') + '" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
