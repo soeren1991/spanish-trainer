@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v24';
+const APP_VERSION = 'v25';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -1428,13 +1428,13 @@ const EX = {
   ['___ la puerta, por favor.','cerrar · ustedes','Cierren','Close the door, please.'],
   ['¡___ !','sentarse · vosotros','Sentaos','Sit down!']],
  'construcciones':[
-  ['I’ve just arrived.','acabar de','Acabo de llegar',''],
-  ['I’ve been waiting for half an hour.','llevar','Llevo media hora esperando',''],
-  ['I usually go on Mondays.','soler','Suelo ir los lunes',''],
-  ['He called again.','volver a','Volvió a llamar',''],
-  ['We’re going to eat out tonight.','ir a','Vamos a cenar fuera esta noche',''],
-  ['I’m working right now.','estar','Estoy trabajando ahora mismo',''],
-  ['We used to go every summer.','soler','Solíamos ir cada verano','']],
+  ['I’ve just arrived.','acabar de','Acabo de llegar.',''],
+  ['I’ve been waiting for half an hour.','llevar','Llevo media hora esperando.',''],
+  ['I usually go on Mondays.','soler','Suelo ir los lunes.',''],
+  ['He called again.','volver a','Volvió a llamar.',''],
+  ['We’re going to eat out tonight.','ir a','Vamos a cenar fuera esta noche.',''],
+  ['I’m working right now.','estar','Estoy trabajando ahora mismo.',''],
+  ['We used to go every summer.','soler','Solíamos ir cada verano.','']],
  'pret-vs-imp':[
   ['Ayer ___ con mi hermano.','hablar · yo','hablé','Yesterday I spoke to my brother.'],
   ['Antes ___ en Londres, pero ahora vivo aquí.','trabajar · yo','trabajaba','I used to work in London, but now I live here.'],
