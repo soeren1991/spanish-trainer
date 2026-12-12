@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v23';
+const APP_VERSION = 'v24';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3005,6 +3005,46 @@ function genNeg(){
   return { e:[s, h, a, why, [], en] };
 }
 NOTE_GEN['negativos'] = genNeg;
+
+// Demonstratives: este, ese, aquel, esto, eso, aquello
+NOTES.push(
+ { id:'demostrativos', group:'Sentence building', color:'#2F7A78', name:'Este, ese, aquel, esto, eso…', en:'this, that and that over there',
+  blocks:[
+   {hook:'Three distances, like aquí, ahí and allí. They agree with the noun, except esto, eso and aquello, which point at ideas or things with no name.', list:[['este','this · near me · aquí'],['ese','that · near you, or not far · ahí'],['aquel','that over there · far away, or long ago · allí']]},
+   {h:'All the forms', table:{labels:['masc.','fem.','masc. pl.','fem. pl.','neuter'], cols:['this · aquí','that · ahí','that (far) · allí'], rows:[['este','ese','aquel'],['esta','esa','aquella'],['estos','esos','aquellos'],['estas','esas','aquellas'],['esto','eso','aquello']]}},
+   {h:'With a noun, or on its own', ul:['With a noun: este libro, esa casa, aquellos chicos.','On its own, “this one / that one”: ¿Quieres este o ese? · Me gusta más aquella.','Same word both ways, it just agrees with the noun you mean.','No accent needed any more: este, ese, aquel. Old books write éste, ése, aquél for the “this one” use. Both are fine, the RAE dropped the rule in 2010.']},
+   {h:'Esto, eso, aquello: the neuter ones', ul:['For something you can’t or don’t name: ¿Qué es esto? · No entiendo eso.','For ideas, situations, what someone said: Eso es verdad. · Esto es increíble.','Never with a noun, never plural, never an accent.','Everyday phrases: ¡Eso es! (exactly!) · por eso (that’s why) · eso sí (that’s true though) · ¿y eso? (how come?) · en eso (at that moment)']},
+   {h:'Esta or está?', ul:['esta (no accent) = this: esta casa · Esta es mi hermana.','está (accent) = is, from estar: La casa está cerca. · Mi hermana está aquí.','Say them out loud: ESta vs esTÁ. The stress moves, and the accent shows it.']},
+   {h:'Time works the same way', ul:['este año, esta semana, esta mañana: now','ese día, esa noche: a time just mentioned','aquella época, aquellos años, en aquel momento: long ago','Stories about the past love aquel: En aquella época vivía en Londres.']},
+   {h:'Watch out', watch:[['Esto libro es interesante.','Este libro es interesante. (esto never goes with a noun)'],['Estos son verdad.','Eso es verdad. (an idea: neuter, singular)'],['Mi madre esta en casa.','Mi madre está en casa. (the verb needs the accent)'],['Aquel casa','Aquella casa'],['esa problema','ese problema (problema is masculine)']]}
+  ]}
+);
+// noun, gender, English, predicate (agreeing), English predicate, can you "want" it?
+const DM_N = [['libro','m','book','es muy bueno','is really good',1],['casa','f','house','es preciosa','is gorgeous',0],['coche','m','car','es nuevo','is new',1],['camisa','f','shirt','es cara','is expensive',1],
+  ['restaurante','m','restaurant','está siempre lleno','is always full',0],['calle','f','street','es muy tranquila','is very quiet',0],['zapatos','mp','shoes','son cómodos','are comfortable',1],['gafas','fp','glasses','son mías','are mine',1],
+  ['problema','m','problem','es muy complicado','is really complicated',0],['ciudad','f','city','es enorme','is huge',0],['árboles','mp','trees','son muy viejos','are very old',0],['flores','fp','flowers','son para ti','are for you',1],
+  ['mapa','m','map','no está actualizado','isn’t up to date',1],['tarta','f','cake','está riquísima','is delicious',1],['tomates','mp','tomatoes','están maduros','are ripe',1],['sillas','fp','chairs','están libres','are free',1]];
+const DM = { este:{ m:'este', f:'esta', mp:'estos', fp:'estas' }, ese:{ m:'ese', f:'esa', mp:'esos', fp:'esas' }, aquel:{ m:'aquel', f:'aquella', mp:'aquellos', fp:'aquellas' } };
+const DM_EN = { este:['this','these'], ese:['that','those'], aquel:['that (over there)','those (over there)'] };
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+function genDem(){
+  const T = [
+   () => { const [n, g, e, pred, epred] = rnd(DM_N), d = rnd(['este','ese','aquel']), pl = g.length > 1, w = DM[d][g];
+     return ['___ ' + n + ' ' + pred + '.', DM_EN[d][pl ? 1 : 0], cap1(w), cap1(DM_EN[d][pl ? 1 : 0].replace(' (over there)', '')) + ' ' + e + (d === 'aquel' ? ' over there ' : ' ') + epred + '.',
+       w + ': ' + (g[0] === 'm' ? 'masculine' : 'feminine') + (pl ? ' plural' : '') + (n === 'problema' || n === 'mapa' ? ' (' + n + ' is masculine)' : '') + '.']; },
+   () => { const [n, g, e] = rnd(DM_N.filter(x => x[1].length === 1 && x[5])), w = DM.ese[g];
+     return ['¿Quieres ' + DM.este[g] + ' ' + n + '? —No, ___.', 'that one', w, 'Do you want this ' + e + '? No, that one.', 'On its own it still agrees: ' + n + ' is ' + (g === 'm' ? 'masculine' : 'feminine') + '.']; },
+   () => rnd([['¿Qué es ___?', 'this (unknown thing)', 'esto', 'What’s this?', 'Something you can’t name: neuter esto.'],['___ es verdad.', 'That (an idea)', 'Eso', 'That’s true.', 'An idea: neuter eso.'],['No entiendo ___.', 'that (what you said)', 'eso', 'I don’t understand that.', 'What someone said: eso.'],['¡___ es! Lo has entendido.', 'That (exactly)', 'Eso', 'Exactly! You’ve got it.', '¡Eso es! = exactly.'],['Llovía mucho, por ___ no salimos.', 'that (that’s why)', 'eso', 'It was raining a lot, that’s why we didn’t go out.', 'por eso = that’s why.'],['___ fue hace muchos años.', 'That (long ago)', 'Aquello', 'That was many years ago.', 'Something far back in time: aquello.'],['___ es increíble.', 'This (situation)', 'Esto', 'This is incredible.', 'A situation right now: esto.']]),
+   () => rnd([['___ año voy a Egipto.', 'this', 'Este', 'This year I’m going to Egypt.', 'Now: este año.'],['___ semana estoy muy ocupado.', 'this', 'Esta', 'This week I’m really busy.', 'Now: esta semana.'],['En ___ época vivía en Londres.', 'those (long ago)', 'aquella', 'Back then I lived in London.', 'Long ago: aquella época.'],['___ noche no dormí nada.', 'that (just mentioned)', 'Esa', 'That night I didn’t sleep at all.', 'A time just mentioned: esa noche.'],['En ___ momento sonó el teléfono.', 'that', 'aquel', 'At that moment the phone rang.', 'In stories: en aquel momento.'],['___ mañana he ido al gimnasio.', 'this', 'Esta', 'This morning I went to the gym.', 'Today: esta mañana.']]),
+   () => rnd([['Mi madre ___ en casa.', 'is', 'está', 'My mum is at home.', 'The verb estar: with an accent.'],['___ casa es preciosa.', 'This', 'Esta', 'This house is gorgeous.', 'This: no accent.'],['¿Dónde ___ el baño?', 'is', 'está', 'Where’s the bathroom?', 'The verb: está.'],['___ es mi hermana, Laura.', 'This', 'Esta', 'This is my sister, Laura.', 'Introducing someone: esta, no accent.'],['La tienda ___ cerrada.', 'is', 'está', 'The shop is closed.', 'The verb: está.']]),
+   () => rnd([['Ven ___, quiero enseñarte algo.', 'here', 'aquí', 'Come here, I want to show you something.', 'aquí goes with este.'],['El bar está ___, al final de la calle.', 'over there', 'allí', 'The bar is over there, at the end of the street.', 'allí goes with aquel.'],['Deja la bolsa ___, al lado de ti.', 'there (by you)', 'ahí', 'Leave the bag there, next to you.', 'ahí goes with ese.']]),
+   () => { const [n, g] = rnd(DM_N.filter(x => x[1].length === 2)), w = DM.aquel[g];
+     return ['¿Ves ___ ' + n + ' de allí?', 'those (over there)', w, 'Can you see those ' + DM_N.find(x => x[0] === n)[2] + ' over there?', w + ': far away, ' + (g[0] === 'm' ? 'masculine' : 'feminine') + ' plural.']; }
+  ];
+  const [s, hint, a, en, why] = rnd(T)();
+  return { e:[s, hint, a, why, [], en] };
+}
+NOTE_GEN['demostrativos'] = genDem;
 
 // Nicer key ideas: structured list for prepositions and por / para
 (function(){
