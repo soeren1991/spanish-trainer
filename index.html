@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v25';
+const APP_VERSION = 'v26';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -3250,7 +3250,7 @@ function wireTerms(){
 }
 let SPOT_OPEN = null; // the day you reopened a finished spotlight
 function renderHome(){
-  const sp = spotFor(dayNum()), done = spotDoneOn(dayNum()), streak = spotStreak();
+  const sp = spotFor(dayNum()), done = spotDoneOn(dayNum());
   const hr = new Date().getHours(), hi = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
   $('homeSub').textContent = hi + (MODE === 'app' ? ' · ' + syncLabel() : '');
   const date = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
@@ -3260,7 +3260,7 @@ function renderHome(){
     '<div class="spBody"><h2>' + esc(sp.name) + '</h2><div class="se">' + esc(sp.en) + '</div>' +
     (sp.hook ? '<div class="sh">' + esc(sp.hook) + '</div>' : '<div style="height:14px"></div>') +
     '<div class="sb"><button class="read" id="spRead">Read</button><button class="test" id="spTest">' + (done ? 'Test again' : 'Test me · 10') + '</button></div>' +
-    (done ? '<div class="done">✓ Done today · ' + esc(done) + (streak > 1 ? ' · 🔥 ' + streak + ' days in a row' : '') + '</div>' : (streak ? '<div class="done">🔥 ' + streak + '-day streak. Keep it going.</div>' : '')) +
+    (done ? '<div class="done">✓ Done today · ' + esc(done) + '</div>' : '') +
     '</div></div>';
   h += termStackHTML();
   h += '<button class="homeRow" id="hCheat"><i>📋</i><div><b>Cheat sheet</b><small>All tenses on one page</small></div><span class="chev">›</span></button>' +
