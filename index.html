@@ -335,7 +335,7 @@
   .findBar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;margin:10px 0 4px}
   .findBar span{color:var(--muted);display:grid}
   .findBar input{flex:1;min-width:0;border:0!important;background:none!important;padding:10px 0!important;margin:0!important;font:400 16px Inter;outline:none;box-shadow:none!important}
-  .findBar .btn{width:auto;margin:0;padding:9px 16px;font-size:14px}
+  .findBar .btn, .sheet .findBar .btn{width:auto;margin:0;padding:9px 16px;font-size:14px}
   .orLine{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--muted);font-size:12.5px}
   .orLine:before,.orLine:after{content:'';flex:1;height:1px;background:var(--line)}
   .fdCount{color:var(--muted);font-size:12.5px;margin:8px 2px}
@@ -660,7 +660,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v26';
+const APP_VERSION = 'v27';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
