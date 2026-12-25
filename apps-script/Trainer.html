@@ -96,6 +96,9 @@
   .wideSheet{max-width:720px}
   .wideSheet .progbox{background:none;border:0;padding:0;margin:8px 0 0;box-shadow:none}
   .term{margin-bottom:14px}
+  .tAdd{float:right;margin:-2px 0 4px 10px;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:99px;padding:5px 11px;font:600 12.5px Inter;cursor:pointer;white-space:nowrap}
+  .tAdd.has{color:var(--good);border-color:transparent;background:#EAF3EE;cursor:default}
+  .terms .tr .tAdd{float:none;display:inline-block;margin:8px 0 0}
   .tStack .front{touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .tStack .front.tin{animation:tin .22s ease}
   @keyframes tin{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
@@ -660,7 +663,7 @@
 <script>
 /* ---------- Bridge (falls back to demo data outside Apps Script) ---------- */
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-const APP_VERSION = 'v27';
+const APP_VERSION = 'v28';
 // Native plugins in the Android app. This page doesn't bundle Capacitor's JS, so build each
 // plugin from the bridge's list of methods and call them through nativePromise.
 function nativePlugin(name){
@@ -1897,7 +1900,7 @@ function openNote(id){
     else if (b.table) h += '<div class="box nt' + (b.wide ? ' wide' : '') + (b.table.cols.length >= 3 ? ' multi' : '') + '"><h3>' + esc(b.h) + '</h3>' + table(b.table.cols, b.table.rows, b.table.labels || PP) + '</div>';
     else if (b.sec) h += '<div class="sec">' + esc(b.sec) + '</div>';
     else if (b.irr) h += irrBox();
-    else if (b.terms) h += '<div class="box terms">' + b.terms.map(i => { const t = JERGA[i]; return '<div class="tr" data-term="' + i + '"><b>' + esc(t[0]) + '</b>' + (t[4] ? ' <span class="rude">rude</span>' : '') + ' <span class="m">· ' + esc(t[1]) + '</span><p>' + esc(t[2]) + '</p><span class="e">' + esc(t[3]) + '</span></div>'; }).join('') + '</div>';
+    else if (b.terms) h += '<div class="box terms">' + b.terms.map(i => { const t = JERGA[i]; return '<div class="tr" data-term="' + i + '"><b>' + esc(t[0]) + '</b>' + (t[4] ? ' <span class="rude">rude</span>' : '') + ' <span class="m">· ' + esc(t[1]) + '</span><p>' + esc(t[2]) + '</p><span class="e">' + esc(t[3]) + '</span>' + termAddBtn(i) + '</div>'; }).join('') + '</div>';
     else if (b.ul) h += '<div class="box"><h3>' + esc(b.h) + '</h3><ul>' + b.ul.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul></div>';
     else if (b.ex) h += '<div class="box exl"><h3>' + esc(b.h) + '</h3>' + b.ex.map(e => '<div><p>' + esc(e[0]) + '</p><span>' + esc(e[1]) + '</span></div>').join('') + '</div>';
     else if (b.watch) h += '<div class="box"><h3>' + esc(b.h) + '</h3>' + b.watch.map(w => '<div class="w">' + (w[2] === 'ok' ? '<span style="color:var(--good);font-weight:600">' + esc(w[0]) + '</span>' : '<s>' + esc(w[0]) + '</s>') + '<div>' + esc(w[1]) + '</div></div>').join('') + '</div>';
@@ -3211,15 +3214,15 @@ function streakInfo(){
 }
 let TSEL = 0;   // 0 = today, 1 = yesterday, 2 = the day before
 function termCard(off){
-  const d = dayNum() - off, t = JERGA[termFor(d)], dt = new Date(d * 86400000);
-  return { t, when: off === 0 ? 'Today' : off === 1 ? 'Yesterday' : dt.toLocaleDateString('en-GB', { weekday:'long', timeZone:'UTC' }),
+  const d = dayNum() - off, i = termFor(d), t = JERGA[i], dt = new Date(d * 86400000);
+  return { i, t, when: off === 0 ? 'Today' : off === 1 ? 'Yesterday' : dt.toLocaleDateString('en-GB', { weekday:'long', timeZone:'UTC' }),
            short: off === 0 ? 'Today' : dt.toLocaleDateString('en-GB', { weekday:'short', timeZone:'UTC' }) };
 }
 function termStackHTML(){
   const cards = [0, 1, 2].map(termCard), f = cards[TSEL], others = [0, 1, 2].filter(o => o !== TSEL);
   return '<div class="term"><div class="tHead"><span>🇪🇸 Term of the day</span><button id="tAll">All ' + JERGA.length + ' ›</button></div><div class="tStack">' +
     others.map((o, k) => '<button class="tc tb ' + (k === 0 ? 'b1' : 'b2') + '" data-off="' + o + '" aria-label="Show ' + cards[o].when + '"><span>' + cards[o].short + '</span></button>').join('') +
-    '<div class="tc front"><div class="tw"><span>' + f.when + '</span>' + (f.t[4] ? '<span class="rude">rude</span>' : '') + '</div><h4>' + esc(f.t[0]) + '</h4><div class="tm">' + esc(f.t[1]) + '</div><div class="tx">' + esc(f.t[2]) + '</div><div class="tt">' + esc(f.t[3]) + '</div></div></div>' +
+    '<div class="tc front"><div class="tw"><span>' + f.when + '</span>' + (f.t[4] ? '<span class="rude">rude</span>' : '') + '</div>' + termAddBtn(f.i) + '<h4>' + esc(f.t[0]) + '</h4><div class="tm">' + esc(f.t[1]) + '</div><div class="tx">' + esc(f.t[2]) + '</div><div class="tt">' + esc(f.t[3]) + '</div></div></div>' +
     '<div class="tDots">' + [2, 1, 0].map(o => '<i' + (o === TSEL ? ' class="on"' : '') + '></i>').join('') + '</div></div>';
 }
 function wireTerms(){
@@ -3422,6 +3425,31 @@ function saveWord(){
 }
 $('awSave').onclick = saveWord;
 ['awEs','awEn','awEx'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (id === 'awEs') $('awEn').focus(); else saveWord(); } }));
+
+/* ---------- Add a term of the day to the vocab list ---------- */
+var TERM_ADDED = [];   // terms added this session (web version inside Google Sheets, which has no local word list)
+function tFold(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function inVocab(es){
+  const f = tFold(es), rows = MODE === 'app' ? VOC : MODE === 'demo' ? DEMO_ROWS : TERM_ADDED;
+  return rows.some(r => tFold(r.es) === f);
+}
+function termAddBtn(i){
+  const has = inVocab(JERGA[i][0]);
+  return '<button class="tAdd' + (has ? ' has' : '') + '" data-ti="' + i + '"' + (has ? ' disabled' : '') + '>' + (has ? '✓ In your vocab' : '+ Add to vocab') + '</button>';
+}
+function addTerm(i, btn){
+  const [es, en, ex] = JERGA[i], set = (t, has) => { btn.textContent = t; btn.classList.toggle('has', has); btn.disabled = has; };
+  if (inVocab(es)) return set('✓ In your vocab', true);
+  if (MODE === 'app'){
+    VOC.push({ row: -Date.now(), es, en, ex, imp: 1, correct:0, seen:0, streak:0 }); saveVoc();
+    enqueue('addWord', es, en, ex, 1); set('✓ Added', true); loadSetup();
+  } else {
+    set('Adding…', true);
+    call('addWord', es, en, ex, 1).then(r => { if (MODE === 'gas') TERM_ADDED.push({ es }); set(r && r.dup ? '✓ In your vocab' : '✓ Added', true); loadSetup(); })
+      .catch(e => { set('✕ Try again', false); });
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tAdd'); if (b && !b.disabled){ e.stopPropagation(); addTerm(+b.dataset.ti, b); } }, true);
 
 /* ---------- Search and edit words ---------- */
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
